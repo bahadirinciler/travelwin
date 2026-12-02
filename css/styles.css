@@ -1215,7 +1215,8 @@ h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.005em; }
 .mhero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16,26,28,.88) 0%, rgba(16,26,28,.7) 35%, rgba(16,26,28,.34) 62%, rgba(16,26,28,.06) 85%), linear-gradient(0deg, rgba(16,26,28,.8) 0%, rgba(16,26,28,.35) 30%, rgba(16,26,28,0) 55%), linear-gradient(180deg, rgba(16,26,28,.5) 0%, rgba(16,26,28,0) 22%); }
 .mhero-in { position: relative; width: 100%; padding-top: 120px; padding-bottom: clamp(96px, 11vw, 132px); color: #fff; }
 .mhero-kicker { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; opacity: .9; margin-bottom: 14px; }
-.mhero h1 { font-size: clamp(36px, 5.4vw, 68px); line-height: 1.05; max-width: 15ch; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+.mhero h1 { font-size: min(clamp(36px, 5.4vw, 68px), calc((100vw - 40px) / 11)); line-height: 1.05; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+.mhero h1 span { display: block; } /* 3 satır: Konakla, / Deneyimini Paylaş, / Tatilini Bedavaya Getir. */
 .mhero p { margin: 18px 0 28px; font-size: clamp(15.5px, 1.45vw, 18px); line-height: 1.6; max-width: 62ch; opacity: .95; text-shadow: 0 1px 12px rgba(0,0,0,.3); }
 
 /* ---- Bölge filtresi ---- */
