@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <script src="js/gate.js"></script>
+  <title>Turizmlink'e Katıl — Elçi, Influencer, İçerik Üretici, Otel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="med">
+  <header class="mnav mnav-solid">
+    <div class="lwrap mnav-in">
+      <a class="mlogo" href="index.html" aria-label="Turizmlink ana sayfa">Turizmlink</a>
+      <nav class="mnav-links" aria-label="Ana menü">
+        <a href="index.html#oteller">Butik Oteller</a>
+        <a href="basvur.html#elci">Elçi Ol</a>
+        <a href="basvur.html#otel" class="mnav-cta">Otelimi Ekle</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="lwrap jn" id="main">
+    <div class="jn-tabs" id="jnTabs" role="tablist" aria-label="Kim olarak katılıyorsun?"></div>
+    <div class="jn-body" id="jnBody"></div>
+  </main>
+
+  <footer class="mfoot">
+    <div class="lwrap mfoot-in">
+      <div>
+        <span class="mlogo">Turizmlink</span>
+        <p>Elçilerin seçtiği butik oteller. Kapalı beta.</p>
+      </div>
+      <nav aria-label="Alt menü">
+        <a href="index.html#oteller">Butik Oteller</a>
+        <a href="app.html">Elçi Paneli</a>
+        <a href="extranet.html">Otel Paneli Girişi</a>
+      </nav>
+      <small class="mfoot-copy">© <span id="year"></span> Turizmlink</small>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/story-cards.js"></script>
+  <script src="js/basvur.js"></script>
+</body>
+</html>

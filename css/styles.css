@@ -1445,3 +1445,74 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .mbiz .mbiz-hl b { color: #f7b48f; font-weight: 700; }
 .mbiz-nums strong { white-space: nowrap; }
 @media (max-width: 640px) { .mbiz-nums small { font-size: 12.5px; } .mbiz-nums strong.strike { font-size: .82em; } }
+
+/* ============ Katıl / Başvur (basvur.html) ============ */
+.jn { padding-block: clamp(28px, 5vw, 56px) clamp(56px, 8vw, 96px); }
+.jn-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px; margin-bottom: clamp(24px, 4vw, 44px); background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -28px rgba(30,45,47,.45); }
+.jn-tab { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: background .15s, color .15s; }
+.jn-tab svg { width: 18px; height: 18px; flex: none; }
+.jn-tab:hover { background: var(--sand); color: var(--ink); }
+.jn-tab.active { background: var(--ink); color: #fff; }
+.jn-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+.jn-kicker { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--terra); margin-bottom: 12px; }
+.jn-intro h1 { font-family: var(--serif); font-size: clamp(28px, 3.6vw, 42px); line-height: 1.14; font-weight: 600; color: var(--ink); }
+.jn-points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; }
+.jn-points li { display: flex; gap: 14px; align-items: flex-start; }
+.jn-pi { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--terra-soft); color: var(--terra); }
+.jn-pi svg { width: 20px; height: 20px; }
+.jn-points b { display: block; font-size: 16px; color: var(--ink); }
+.jn-points p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.jn-card { background: #fff; border-radius: 26px; padding: clamp(22px, 3.4vw, 36px); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -36px rgba(30,45,47,.5); scroll-margin-top: 90px; }
+.jn-card .field label { color: var(--ink); }
+.jn-opt { font-weight: 500; color: var(--ink-3); }
+.jn-card .input:focus, .jn-card .select:focus, .jn-card .textarea:focus { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(217,107,67,.16); }
+.jn-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); cursor: pointer; }
+.jn-check input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--terra); }
+.jn-check small { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+.jn-submit { justify-content: center; width: 100%; }
+.jn-done { text-align: center; display: grid; gap: 14px; justify-items: center; }
+.jn-done-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #e3f4ec; color: #0f8a5f; }
+.jn-done-ico svg { width: 26px; height: 26px; }
+.jn-done h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 30px); font-weight: 600; color: var(--ink); line-height: 1.2; }
+.jn-done p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; max-width: 460px; }
+.jn-link { display: flex; gap: 8px; width: 100%; }
+.jn-link .input { flex: 1; min-width: 0; font-size: 14px; }
+.jn-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.jn-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.jn-stats div { padding: 12px; border-radius: 14px; background: var(--sand); }
+.jn-stats small { display: block; font-size: 12px; color: var(--ink-3); }
+.jn-stats b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.jn-small { font-size: 12.5px !important; color: var(--ink-3) !important; }
+@media (max-width: 860px) {
+  .jn-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .jn-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jn-tab { font-size: 13.5px; padding: 11px 8px; }
+  .jn-card .form-grid { grid-template-columns: 1fr; }
+  .jn-link { flex-direction: column; }
+  .jn-actions .mbtn { width: 100%; justify-content: center; }
+}
+
+/* ---- Ana sayfa: 4 kapı ---- */
+.doors-sec { padding-bottom: 0; }
+.doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+.door { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 20px 44px -34px rgba(30,45,47,.5); transition: transform .25s ease, box-shadow .25s ease; }
+.door:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(217,107,67,.35), 0 28px 54px -30px rgba(30,45,47,.5); }
+.door-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--terra-soft); color: var(--terra); margin-bottom: 6px; }
+.door-ico svg { width: 21px; height: 21px; }
+.door small { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.door h3 { font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.2; }
+.door p { margin: 0; flex: 1; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.door-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 700; font-size: 14.5px; color: var(--terra); }
+.door-go svg { width: 16px; height: 16px; }
+.door-dark { background: var(--ink); color: #fff; box-shadow: none; }
+.door-dark p { color: rgba(255,255,255,.74); }
+.door-dark small { color: rgba(255,255,255,.55); }
+.door-dark .door-ico { background: rgba(255,255,255,.1); color: #f0a47f; }
+.door-dark .door-go { color: #f0a47f; }
+.mbiz-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.mbiz-login { color: rgba(255,255,255,.7); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.mbiz-login:hover { color: #fff; }
+@media (max-width: 1000px) { .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .doors { grid-template-columns: 1fr; } .door { padding: 20px 18px; } }

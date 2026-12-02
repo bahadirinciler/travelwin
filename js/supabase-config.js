@@ -4,7 +4,8 @@
    (bkz. supabase/kurulum.sql):
    - Misafir: rezervasyonlar tablosuna yalnızca EKLEME yapabilir, okuyamaz.
    - Otel paneli: kayıtları yalnızca panel şifresiyle çalışan fonksiyonla okur/günceller.
-   - Elçi: yalnızca kendi kodunun sayısını ve kazancını görür (kişisel veri yok). */
+   - Elçi: yalnızca kendi kodunun sayısını ve kazancını görür (kişisel veri yok).
+   - Başvurular (basvur.html): ziyaretçi yalnızca EKLER; liste panel şifresiyle (supabase/basvurular.sql). */
 (function () {
   const SUPABASE_URL = 'https://stjapjlqogxzjbngmgei.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Liq7KE2LudwZskNgF81kwA_qwIZVXUs';
@@ -30,5 +31,12 @@
   /** Elçi: kod(lar) için yalnızca sayı ve kazanç özeti. */
   const elciOzeti = (kodlar) => wrap(() => client.rpc('elci_ozeti', { kodlar }));
 
-  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti };
+  /** Başvuru (Elçi ol / İçerik üret / Otelimi ekle): yalnızca ekleme, geri okuma yok. */
+  const basvuruEkle = (row) => wrap(() => client.from('basvurular').insert(row));
+
+  /** Yönetim: başvuruları panel şifresiyle listele / durumunu güncelle. */
+  const basvuruListesi = (sifre) => wrap(() => client.rpc('basvuru_listesi', { sifre }));
+  const basvuruDurum = (sifre, id, durum) => wrap(() => client.rpc('basvuru_durum', { sifre, b_id: String(id), yeni_durum: durum }));
+
+  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum };
 })();

@@ -40,11 +40,11 @@
   }
 
   const joinCard = `
-    <a class="hcard hcard-join" href="#otelciler">
+    <a class="hcard hcard-join" href="basvur.html#otel">
       <span class="hj-ico">${ic('sparkles')}</span>
       <h3>Otelinizi buraya ekleyin</h3>
-      <p>Koleksiyona elle seçilmiş yeni butik oteller katılıyor. Otelinizi misafirlerinizin tavsiyesiyle büyütmek için nasıl çalıştığına bakın.</p>
-      <span class="hj-link">Otelciler için ${ic('arrow')}</span>
+      <p>Koleksiyona elle seçilmiş yeni butik oteller katılıyor. Otelinizi misafirlerinizin tavsiyesiyle büyütmek için kısa başvuru formunu doldurun.</p>
+      <span class="hj-link">Otelimi Ekle ${ic('arrow')}</span>
     </a>`;
 
   function render() {
@@ -65,11 +65,11 @@
 
   /* ---------- Elçi daveti şeridi ---------- */
   const amb = document.getElementById('amb');
-  amb.innerHTML = ref
-    ? `<span class="amb-ico">${ic('gift')}</span><p><b>${esc(refName || 'Elçimizin')} davetiyle geldiniz:</b> Tüm butik otellerde size özel %5 ayrıcalıklı fiyat aktif.${refName ? '' : ` <code>${esc(ref.toLocaleUpperCase('tr-TR'))}</code>`}</p>`
-    : `<span class="amb-ico">${ic('sparkles')}</span><p><b>Sen de arkadaşın gibi elçi ol,</b> hemen kazanmaya başla.</p><a class="mbtn mbtn-ghost" href="app.html">Elçi Ol ${ic('arrow')}</a>`;
-  amb.classList.toggle('amb-invite', !ref);
-  amb.hidden = false;
+  // Davetle gelindiyse elçi şeridi; aksi halde "4 kapı" bölümü bu işi görür.
+  if (ref) {
+    amb.innerHTML = `<span class="amb-ico">${ic('gift')}</span><p><b>${esc(refName || 'Elçimizin')} davetiyle geldiniz:</b> Tüm butik otellerde size özel %5 ayrıcalıklı fiyat aktif.${refName ? '' : ` <code>${esc(ref.toLocaleUpperCase('tr-TR'))}</code>`}</p>`;
+    amb.hidden = false;
+  }
 
   /* ---------- Menü: hero üstünde şeffaf, kaydırınca krem ---------- */
   const nav = document.getElementById('mnav');

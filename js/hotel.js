@@ -612,7 +612,7 @@
         ${payHtml(req)}
         <div class="cf-policy">${ic('clock')}<p>Otelimiz talebinizi <b>2 saat içinde</b> onaylayacak; onay sonrası kartınızdan <b>${money(req.deposit)} ön ödeme</b> çekilecek ve <b>${esc(req.phone)}</b> numarasına bilgi verilecek. Kalan <b>${money(req.atHotel)}</b> girişte otele ödenir.</p></div>
         ${share ? shareHtml(share, req.discount ? 'compact' : 'done') : ''}
-        <a class="btn btn-ghost btn-block" href="app.html">${ic('sparkles')} Kazancını elçi panelinden takip et ${ic('arrow')}</a>
+        <a class="btn btn-ghost btn-block" href="basvur.html#elci">${ic('sparkles')} Elçi kaydını tamamla, kazancını takip et ${ic('arrow')}</a>
       </div>`;
   }
 
@@ -700,7 +700,7 @@
         <p>${fmtLong(req.checkIn)} → ${fmtLong(req.checkOut)} · ${money(req.total)}</p>
         <p class="gh-note">${ic('lock')} Ön ödeme ${money(req.deposit)} · Girişte otele ${money(req.atHotel)}</p>
         <p class="gh-note">${ic('clock')} Otel onayı en geç 2 saat içinde.</p>
-        <a class="btn btn-ghost btn-block" href="app.html">${ic('sparkles')} Sevdiklerinize önerin, %${PRICING.CREATOR} kazanın</a>
+        <a class="btn btn-ghost btn-block" href="basvur.html#elci">${ic('sparkles')} Sevdiklerinize önerin, %${PRICING.CREATOR} kazanın</a>
       </div>`;
   });
 
