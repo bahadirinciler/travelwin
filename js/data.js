@@ -1,7 +1,7 @@
 /* Turizmlink — demo veri katmanı (localStorage). Backend gelene kadar mock "API". */
 (function () {
   // v9: Tavsiye & paylaşım modeli. v10: Üçlü %5 + %10 ön ödeme (veri yapısı aynı, seed korunur).
-  const KEY = 'turizmlink:v9';
+  const KEY = 'turizmlink:v10';
 
   /* ---- Gelir modeli: Masada 4 taraf, herkese %5 ----
      Tüm oranlar odanın LİSTE fiyatı üzerinden (10.000 ₺ örneği):
@@ -76,10 +76,6 @@
           // Otelin kapattığı günler (extranet'te yönetilecek) — örnek: gelecek sezondan birkaç gün
           closed: ['06-05', '06-06', '07-18', '07-19', '08-14', '08-15'].map((md) => `${SY}-${md}`),
         },
-        { id: 'b1', name: 'Mavi Koy Butik Otel', region: 'Bodrum' },
-        { id: 'b2', name: 'Kaptan Yatçılık', region: 'Göcek' },
-        { id: 'b3', name: 'Peri Bacası Cave Suites', region: 'Kapadokya' },
-        { id: 'b4', name: 'Likya Rota Turizm', region: 'Kaş' },
       ],
       creators: [
         { id: 'c1', name: 'Ayşe Gezgin', handle: '@aysegezgin', platform: 'Instagram', followers: 48000 },
@@ -93,55 +89,6 @@
           price: 9000, unit: 'gece', model: 'commission', stay: null,
           deliverables: ['1 dikey video (Reels/TikTok, min. 30 sn)', '3 Story (link sticker\'lı)', 'Google yorum'],
           minFollowers: 5000, active: true, createdAt: now - 1 * 3600000,
-        },
-        {
-          id: 'o1', businessId: 'b1', title: 'Deniz Manzaralı Suit — 3 Gece', category: 'otel', region: 'Bodrum',
-          description: 'Gümbet koyuna bakan butik otelimizde kahvaltı dahil deniz manzaralı suit. Sezon sonu kampanyamızı tanıtacak üreticiler arıyoruz.',
-          price: 18500, model: 'commission', stay: null,
-          deliverables: ['1 Reels (min. 30 sn)', '3 Story (link sticker\'lı)', 'Google yorum'],
-          minFollowers: 10000, active: true, createdAt: now - 6 * day,
-        },
-        {
-          id: 'o2', businessId: 'b2', title: 'Göcek 12 Ada Özel Tekne Turu', category: 'tekne', region: 'Göcek',
-          description: '8 kişiye kadar özel gulet ile 12 Adalar turu. Öğle yemeği ve şnorkel ekipmanı dahil.',
-          price: 24000, model: 'commission', stay: null,
-          deliverables: ['Link\'i bio\'da 14 gün tutmak', '2 Story'],
-          minFollowers: 5000, active: true, createdAt: now - 3 * day,
-        },
-        {
-          id: 'o3', businessId: 'b3', title: 'Mağara Suit + Balon Turu Paketi', category: 'otel', region: 'Kapadokya',
-          description: 'Gün doğumunda balon turu ve tarihi mağara odada 2 gece. Çift içerikleri için ideal.',
-          price: 32000, model: 'commission', stay: null,
-          deliverables: ['1 YouTube vlog veya 2 Reels', '5 Story', 'Ham fotoğraf kullanım hakkı'],
-          minFollowers: 30000, active: true, createdAt: now - 1 * day,
-        },
-        {
-          id: 'o4', businessId: 'b4', title: 'Kaş Dalış Deneyimi (Başlangıç)', category: 'aktivite', region: 'Kaş',
-          description: 'PADI eğitmenleri eşliğinde 2 dalışlık tanışma paketi. Batık ve mağara dalış noktaları.',
-          price: 3500, model: 'commission', stay: null,
-          deliverables: ['1 TikTok / Reels', 'Link paylaşımı'],
-          minFollowers: 3000, active: true, createdAt: now - 9 * day,
-        },
-        {
-          id: 'o5', businessId: 'b4', title: 'Likya Yolu 3 Günlük Rehberli Yürüyüş', category: 'tur', region: 'Fethiye',
-          description: 'Ölüdeniz – Kabak arası rehberli yürüyüş, pansiyon konaklama ve yemekler dahil.',
-          price: 9800, model: 'commission', stay: null,
-          deliverables: ['Blog yazısı veya YouTube videosu', '4 Story'],
-          minFollowers: 8000, active: true, createdAt: now - 12 * day,
-        },
-        {
-          id: 'o6', businessId: 'b1', title: 'Gün Batımı Tadım Menüsü', category: 'restoran', region: 'Bodrum',
-          description: 'Otelimizin teras restoranında 7 tabaklık Ege tadım menüsü ve şarap eşleşmesi.',
-          price: 2400, model: 'commission', stay: null,
-          deliverables: ['1 Reels', '2 Story'],
-          minFollowers: 5000, active: true, createdAt: now - 2 * day,
-        },
-        {
-          id: 'o7', businessId: 'b2', title: 'Marmaris Gün Batımı Yelken Turu', category: 'tekne', region: 'Marmaris',
-          description: 'Kaptanlı yelkenli ile 3 saatlik gün batımı turu; içecek ve meze ikramı dahil.',
-          price: 4200, model: 'commission', stay: null,
-          deliverables: ['1 Reels', '3 Story'],
-          minFollowers: 15000, active: true, createdAt: now - 4 * day,
         },
       ],
       applications: [
@@ -159,31 +106,6 @@
           id: 'a8', offerId: 'o8', creatorId: 'c3', status: 'approved', code: 'DENIZCAN-DATCA',
           message: 'Çift olarak sakin koy tatili içerikleri üretiyoruz.', clicks: 190, sales: 2, revenue: 42750,
           createdAt: now - 9 * day, decidedAt: now - 8 * day,
-        },
-        {
-          id: 'a1', offerId: 'o2', creatorId: 'c1', status: 'approved', code: 'AYSE-GCK12',
-          message: 'Göcek koylarını Ege rotası serime eklemek isterim.', clicks: 412, sales: 5, revenue: 120000,
-          createdAt: now - 2 * day, decidedAt: now - 2 * day + 3600000,
-        },
-        {
-          id: 'a2', offerId: 'o4', creatorId: 'c1', status: 'pending', code: null,
-          message: 'Dalış içeriklerim yüksek etkileşim alıyor.', clicks: 0, sales: 0, revenue: 0,
-          createdAt: now - 1 * day,
-        },
-        {
-          id: 'a3', offerId: 'o1', creatorId: 'c2', status: 'pending', code: null,
-          message: 'Bodrum vlog\'umda otelinizi öne çıkarabilirim. Ortalama izlenme 60B.', clicks: 0, sales: 0, revenue: 0,
-          createdAt: now - 5 * 3600000,
-        },
-        {
-          id: 'a4', offerId: 'o1', creatorId: 'c3', status: 'approved', code: 'DENIZCAN-MAVI',
-          message: 'Çift olarak balayı temalı içerik çekiyoruz.', clicks: 236, sales: 3, revenue: 55500,
-          createdAt: now - 4 * day, decidedAt: now - 4 * day + 7200000,
-        },
-        {
-          id: 'a5', offerId: 'o6', creatorId: 'c3', status: 'rejected', code: null,
-          message: 'Yemek içerikleri de üretiyoruz.', clicks: 0, sales: 0, revenue: 0,
-          createdAt: now - 3 * day, decidedAt: now - 2 * day,
         },
       ],
       // Misafir ön talepleri (hotel.html → extranet onayı → satış elçiye işlenir)

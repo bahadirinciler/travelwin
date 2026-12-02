@@ -1254,8 +1254,6 @@ a.hcard:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(30,45,47
 a.hcard:hover .hcard-media img { transform: scale(1.06); }
 .hcard-badge { position: absolute; top: 14px; left: 14px; padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--ink); font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
 .hcard-badge::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--terra); margin-right: 7px; vertical-align: 1px; }
-.hcard-badge.soon { background: rgba(30,45,47,.78); color: #fff; backdrop-filter: blur(6px); }
-.hcard-badge.soon::before { background: #f0c27a; }
 .hcard-body { padding: 18px 20px 20px; }
 .hcard-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .hcard h3 { font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.2; }
@@ -1267,8 +1265,14 @@ a.hcard:hover .hcard-media img { transform: scale(1.06); }
 .hcard-price s { color: var(--ink-3); font-size: 14px; }
 .hcard-price b { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hcard-price small { color: var(--ink-3); font-size: 13px; }
-.hcard-price.soon { font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 15px; }
-.hcard.is-soon .hcard-media img { filter: saturate(.92); }
+.regions[hidden] { display: none; }
+/* "Otelinizi buraya ekleyin" kartı (uydurma otel yerine) */
+.hcard-join { justify-content: center; gap: 12px; padding: clamp(26px, 4vw, 40px); background: var(--sand); border: 1.5px dashed rgba(30,45,47,.18); box-shadow: none; min-height: 260px; }
+.hcard-join .hj-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--terra); }
+.hcard-join .hj-ico svg { width: 22px; height: 22px; }
+.hcard-join p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.hcard-join .hj-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--terra); }
+.hcard-join .hj-link svg { width: 16px; height: 16px; }
 
 /* ---- Otelciler için ---- */
 .mbiz { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: 30px; background: radial-gradient(600px 300px at 100% 0%, rgba(217,107,67,.22), transparent 70%), var(--ink); color: rgba(255,255,255,.78); }
