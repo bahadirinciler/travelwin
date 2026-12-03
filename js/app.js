@@ -123,6 +123,7 @@
       { href: '#/b/payouts', label: 'Hakediş Raporu', short: 'Hakediş', icon: 'chart', group: 'Otel yönetimi' },
       { href: '#/b/apps', label: 'Elçi başvuruları', short: 'Elçiler', icon: 'users', group: 'Elçi programı' },
       { href: '#/b/offers', label: 'Tekliflerim', icon: 'tag', group: 'Elçi programı', mobile: false },
+      { href: '#/b/basvurular', label: 'Başvurular', icon: 'userplus', group: 'Turizmlink yönetimi', mobile: false },
     ],
   };
 
@@ -524,6 +525,66 @@
     pk.listErr = ''; pk.loading = false;
     if (location.hash === '#/b/share') rerender();
   }
+  /* ---- Turizmlink yönetimi: basvur.html / paylas.html başvuruları (Supabase 'basvurular') ----
+     Panel şifresiyle (basvuru_listesi / basvuru_durum). Not: şu an tek panel şifresi (Bahadır) var; oteller kendi
+     şifresini alınca bu ekran ayrı bir yönetim şifresine taşınmalı (oteller başkalarının başvurularını görmemeli). */
+  const BV_TIP = { elci: 'Elçi', influencer: 'Influencer', icerik: 'İçerik üretici', otel: 'Otel', misafir: 'Otelin misafiri' };
+  const BV_DURUM = { yeni: 'Yeni', gorusuldu: 'Görüşüldü', aktif: 'Aktif', red: 'Olmadı' };
+  const BV_CHIP = { yeni: 'chip-pending', gorusuldu: 'chip-commission', aktif: 'chip-approved', red: 'chip-rejected' };
+  const bv = { list: null, err: '', loading: false, tip: 'all', durum: 'all' };
+  async function loadBv() {
+    if (!live.sifre || bv.loading) return;
+    bv.loading = true;
+    const { data, error } = await TLSupa.basvuruListesi(live.sifre);
+    bv.loading = false;
+    bv.err = error ? 'Başvurular şu an alınamadı. Panel şifresini Dashboard\'da yeniden girmeyi deneyin.' : '';
+    bv.list = error ? [] : (data || []);
+    if (location.hash === '#/b/basvurular') rerender();
+  }
+  function bvDetail(r) {
+    const bits = [];
+    if (r.otel_adi) bits.push(`${ic('building')} ${esc(r.otel_adi)}${r.ilce ? ` · ${esc(r.ilce)}` : ''}${r.oda_sayisi ? ` · ${r.oda_sayisi} oda` : ''}`);
+    else if (r.ilce) bits.push(`${ic('pin')} ${esc(r.ilce)}`);
+    if (r.sosyal) bits.push(`${ic('link')} ${esc(r.sosyal)}${r.takipci ? ` · ${esc(r.takipci)} takipçi` : ''}`);
+    if (r.web) bits.push(`${ic('external')} ${esc(r.web)}`);
+    if (r.kod) bits.push(`${ic('tag')} <code>${esc(r.kod)}</code>`);
+    if (r.notlar) bits.push(`<i>“${esc(r.notlar)}”</i>`);
+    return bits.map((b) => `<span>${b}</span>`).join('');
+  }
+  function viewBusinessBasvurular() {
+    if (live.sifre && !bv.list && !bv.loading) setTimeout(loadBv);
+    const all = bv.list || [];
+    const count = (k, v) => all.filter((r) => r[k] === v).length;
+    const rows = all.filter((r) => (bv.tip === 'all' || r.tip === bv.tip) && (bv.durum === 'all' || r.durum === bv.durum));
+    const pill = (key, val, label, n) => `<button class="pill ${bv[key] === val ? 'active' : ''}" data-action="bv-filter" data-key="${key}" data-val="${val}">${label}${n != null ? ` <b>${n}</b>` : ''}</button>`;
+    return `
+      <div class="page-head"><div><h1>Başvurular</h1><p>Elçi, influencer, içerik üretici ve otel başvuruları ile otellerin kendi misafirlerinin kayıtları. Görüştükçe durumu güncelleyin.</p></div>
+        ${live.sifre ? `<button class="btn btn-ghost btn-sm" data-action="bv-refresh">${ic('clock')} Yenile</button>` : ''}</div>
+      ${!live.sifre ? `<section class="card card-pad"><p class="muted">Başvuruları görmek için <a href="#/b/dashboard">Dashboard</a>'da panel şifrenizi girin.</p></section>`
+        : bv.err ? `<section class="card card-pad"><p class="lg-err">${esc(bv.err)}</p></section>`
+        : !bv.list ? '<section class="card card-pad"><p class="muted">Yükleniyor…</p></section>'
+        : `
+      <div class="pills" role="group" aria-label="Tür">${pill('tip', 'all', 'Tümü', all.length)}${Object.entries(BV_TIP).map(([k, v]) => pill('tip', k, v, count('tip', k))).join('')}</div>
+      <div class="pills" role="group" aria-label="Durum">${pill('durum', 'all', 'Her durum')}${Object.entries(BV_DURUM).map(([k, v]) => pill('durum', k, v, count('durum', k))).join('')}</div>
+      ${!rows.length ? '<section class="card card-pad"><p class="muted">Bu filtrede başvuru yok.</p></section>' : `
+      <div class="bv-list">${rows.map((r) => `
+        <article class="card bv-card">
+          <div class="bv-top">
+            <div><b>${esc(r.ad_soyad)}</b><span class="chip ${BV_CHIP[r.durum] || ''}">${BV_DURUM[r.durum] || esc(r.durum)}</span></div>
+            <small>${BV_TIP[r.tip] || esc(r.tip)} · ${fmtWhen(r.created_at)}</small>
+          </div>
+          <div class="bv-contact">
+            <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+            ${r.telefon ? `<a href="tel:${esc(r.telefon.replace(/[^0-9+]/g, ''))}">${ic('phone')} ${esc(r.telefon)}</a>` : ''}
+            <span class="bv-optin ${r.ileti_izni ? 'on' : ''}">${r.ileti_izni ? `${ic('check')} Kampanya mesajı izni var` : 'Kampanya mesajı izni yok'}</span>
+          </div>
+          <div class="bv-detail">${bvDetail(r)}</div>
+          <div class="bv-actions" role="group" aria-label="Durumu değiştir">
+            ${Object.entries(BV_DURUM).map(([k, v]) => `<button class="btn btn-sm ${r.durum === k ? 'btn-primary' : 'btn-ghost'}" data-action="bv-durum" data-id="${esc(r.id)}" data-durum="${k}" ${r.durum === k ? 'disabled' : ''}>${v}</button>`).join('')}
+          </div>
+        </article>`).join('')}</div>`}`}`;
+  }
+
   function viewBusinessShare() {
     const biz = DB.business(CURRENT.business);
     const guestUrl = `https://turizmlink.com/paylas.html?h=${encodeURIComponent(biz.id)}`;
@@ -573,6 +634,7 @@
         <span class="eyebrow">${ic('building')} ${esc(biz.name)} · ${esc(biz.region)}</span>
         <h1>Acentelere Yüksek Komisyonlar Kaptırmayın. Kendi Misafirinizi Reklam Yüzünüz Yapın.</h1>
         <a class="btn btn-ghost btn-sm" href="hotel.html?h=${biz.id}" target="_blank" rel="noopener">${ic('external')} Rezervasyon sayfanız</a>
+        <a class="btn btn-ghost btn-sm bv-shortcut" href="#/b/basvurular">${ic('userplus')} Başvurular</a>
       </section>
       ${mathCard()}
       <div class="grid grid-stats grid-3">
@@ -828,6 +890,7 @@
     '/c/media': viewCreatorMedia,
     '/b/calendar': viewBusinessCalendar,
     '/b/share': viewBusinessShare,
+    '/b/basvurular': viewBusinessBasvurular,
     '/b/payouts': viewBusinessPayouts,
     '/c/offers': viewCreatorOffers,
     '/c/apps': viewCreatorApps,
@@ -882,6 +945,22 @@
       case 'copy':
         copy(el.dataset.url);
         break;
+      case 'bv-filter':
+        bv[el.dataset.key] = el.dataset.val; rerender();
+        break;
+      case 'bv-refresh':
+        bv.list = null; rerender();
+        break;
+      case 'bv-durum': {
+        const r = bv.list?.find((x) => String(x.id) === el.dataset.id);
+        if (!r) break;
+        el.disabled = true;
+        TLSupa.basvuruDurum(live.sifre, r.id, el.dataset.durum).then(({ error }) => {
+          if (error) { el.disabled = false; toast(`Kaydedilemedi: ${error.message}`); return; }
+          r.durum = el.dataset.durum; toast(`${r.ad_soyad}: ${BV_DURUM[r.durum]}`); rerender();
+        });
+        break;
+      }
       case 'pk-refresh':
         pk.list = null; rerender();
         break;

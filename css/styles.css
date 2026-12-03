@@ -1563,3 +1563,23 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .hcard-gift span svg { width: 14px; height: 14px; }
 
 .gh-room-price .gh-room-list { font-size: 11px; font-weight: 500; }
+
+/* Turizmlink yönetimi · Başvurular */
+.pill b { margin-left: 4px; opacity: .6; font-weight: 700; }
+.bv-list { display: grid; gap: 12px; }
+.bv-card { padding: 16px 18px; display: grid; gap: 10px; }
+.bv-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bv-top > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bv-top b { font-size: 16px; color: var(--ink); }
+.bv-top small { color: var(--ink-3); font-size: 12.5px; }
+.bv-contact { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+.bv-contact a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.bv-contact a:hover { text-decoration: underline; }
+.bv-contact svg, .bv-detail svg { width: 14px; height: 14px; flex: none; }
+.bv-optin { font-size: 12px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; }
+.bv-optin.on { color: var(--success); font-weight: 600; }
+.bv-detail { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--ink-2, #475569); }
+.bv-detail span { display: inline-flex; align-items: center; gap: 6px; word-break: break-word; }
+.bv-detail:empty { display: none; }
+.bv-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (min-width: 1025px) { .bv-shortcut { display: none; } }
