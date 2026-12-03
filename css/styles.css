@@ -1380,7 +1380,7 @@ a.hcard:hover .hcard-media img { transform: scale(1.06); }
 /* Playfair'in eski usul (aşağı sarkan) rakamları yerine düz rakamlar */
 h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, .hcard h3, .disc-title { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
 
-/* v12.3 — kapora alt etiketi */
+/* v12.3 — ön ödeme alt etiketi */
 .f-stack { flex-wrap: wrap; row-gap: 4px; }
 .f-note { flex-basis: 100%; font-style: normal; font-size: 11.5px; font-weight: 600; letter-spacing: .01em; color: rgba(255,255,255,.82); }
 @media (max-width: 640px) { .f-note { font-size: 11px; } }
@@ -1561,3 +1561,5 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .hcard-gift b { color: var(--ink); font-weight: 700; }
 .hcard-gift span { display: inline-flex; align-items: center; gap: 4px; color: var(--terra); font-weight: 600; margin-left: auto; }
 .hcard-gift span svg { width: 14px; height: 14px; }
+
+.gh-room-price .gh-room-list { font-size: 11px; font-weight: 500; }

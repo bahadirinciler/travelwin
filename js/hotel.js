@@ -210,7 +210,7 @@
     if (q) { list = Math.round(q.list / q.nights); label = q.groups.length > 1 ? '/ gece (ort.)' : '/ gece'; }
     else { list = DB.fromPrice(biz, x); label = biz.pricing ? '/ gece · 2 kişi · en düşük' : '/ gece'; }
     const net = DB.guestPrice(list, true).total; // paylaşım fiyatı (vitrin)
-    return `<span class="gh-room-price" data-rp="${x.id}"><s>${money(list)}</s><b>${money(net)}</b><small>${label}</small></span>`;
+    return `<span class="gh-room-price" data-rp="${x.id}"><b>${money(net)}</b><small>${label}</small><small class="gh-room-list">paylaşım hediyesiyle · liste ${money(list)}</small></span>`;
   }
 
   /** Seçili odanın sezon fiyat tablosu (2 kişi, gecelik). */
@@ -418,7 +418,7 @@
             <div><span>Giriş</span><b>${fmtLong(st.checkIn)}</b></div>
             <div><span>Çıkış</span><b>${fmtLong(st.checkOut)}</b></div>
             <div><span>Misafir</span><b>${esc(name)} · ${guests} kişi${kids ? ` + ${kids} çocuk` : ''}</b></div>
-            <div><span>${q.nights} gece</span><b class="price-pair">${q.discount ? `<s>${money(q.list)}</s>` : ''}${money(q.total)}</b></div>
+            <div><span>${q.nights} gece</span><b>${money(q.total)}</b></div>
           </div>
           ${q.discount ? `<div class="cf-disc">${ic('gift')} %${PRICING.GUEST} paylaşım indirimi: ${money(q.discount)} sizin</div>` : ''}
           ${payHtml(q)}
