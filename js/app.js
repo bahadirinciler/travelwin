@@ -445,6 +445,7 @@
     if (PORTAL === 'business' && onLiveView()) rerender(); else if (PORTAL === 'business') renderNav(location.hash.slice(1));
   }
   // Panel açıkken 30 sn'de bir tazele (yalnızca canlı ekranlarda)
+  if (PORTAL === 'business') DB.fiyatEsitle(CURRENT.business).then(() => { if (location.hash === '#/b/calendar') rerender(); });
   if (PORTAL === 'business') setInterval(() => { if (live.sifre && onLiveView() && !document.hidden) loadLive(); }, 30000);
 
   function liveGate() {
@@ -732,6 +733,33 @@
     return `<table class="matrix"><thead><tr><th>Kategori</th>${DB.SEASONS.map((x) => `<th class="num">${x.label}<small>${x.range}</small></th>`).join('')}</tr></thead>
       <tbody>${[1, 2, 3, 4].map((c) => `<tr><td><b>${c}. kategori</b><small>${esc(roomsOf(c))}</small></td>${DB.SEASONS.map((x) => `<td class="num ${x.key === 'jul' || x.key === 'aug' ? 'peak' : ''}">${money(t[c][x.key])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
+  /* ---- Fiyatlar veritabanında (otel_fiyatlari): kaydetmek için panel şifresi gerekir ---- */
+  const FIYAT_HATIRLAT_GUN = 56; // 8 hafta: "fiyatlarınız hâlâ geçerli mi?"
+  const fiyatGunOnce = (t) => (t ? Math.floor((Date.now() - new Date(t).getTime()) / 86400000) : null);
+  /** Yerel değişikliği veritabanına yazar; hata olursa önceki paketi geri yükler. */
+  async function fiyatKaydetDB(onceki, okMsg) {
+    const id = CURRENT.business;
+    const { data, error } = await TLSupa.fiyatKaydet(live.sifre, id, DB.fiyatPaketi(id));
+    if (error) {
+      if (onceki) DB.fiyatUygula(id, onceki);
+      toast(/şifre|password|yetki/i.test(error.message || '') ? 'Panel şifresi geçersiz; Dashboard\'da yeniden girin.' : `Kaydedilemedi: ${error.message}`);
+    } else {
+      DB.fiyatUygula(id, DB.fiyatPaketi(id), data);
+      toast(okMsg);
+    }
+    rerender();
+  }
+  function fiyatDurumHtml(biz) {
+    if (!live.sifre) return `<div class="fy-bar">${ic('lock')}<span>Fiyat ve takvim değişikliklerini kaydetmek için <a href="#/b/dashboard">Dashboard</a>'da panel şifrenizi girin.</span></div>`;
+    const g = biz.fiyatGuncel, n = fiyatGunOnce(g);
+    if (!g) return `<div class="fy-bar warn">${ic('info')}<span><b>Fiyatlarınız henüz Turizmlink'e kaydedilmedi.</b> Misafir sayfası şu an varsayılan listeyi gösteriyor.</span><button class="btn btn-primary btn-sm" data-action="fiyat-onay">${ic('check')} Bu fiyatları kaydet</button></div>`;
+    const ne = new Date(g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const once = n === 0 ? 'bugün' : `${n} gün önce`;
+    return n > FIYAT_HATIRLAT_GUN
+      ? `<div class="fy-bar warn">${ic('clock')}<span><b>Fiyatlarınız en son ${once} güncellendi.</b> Hâlâ geçerli mi? Değiştiyse aşağıdan düzeltin, aynıysa onaylayın.</span><button class="btn btn-primary btn-sm" data-action="fiyat-onay">${ic('check')} Evet, fiyatlar geçerli</button></div>`
+      : `<div class="fy-bar ok">${ic('check')}<span>Son güncelleme: <b>${ne}</b> (${once}). Misafir sayfası bu fiyatları gösteriyor.</span><button class="btn btn-ghost btn-sm" data-action="fiyat-onay">Fiyatlar hâlâ geçerli</button></div>`;
+  }
+
   function viewBusinessCalendar() {
     const biz = DB.business(CURRENT.business);
     const closed = new Set(biz.closed || []);
@@ -760,7 +788,8 @@
     const thisMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const P = biz.pricing;
     return `
-      <div class="page-head"><div><h1>Takvim / Fiyat</h1><p>Satışa kapalı günleri işaretleyin, sezon fiyat kurallarını ve oda kategorilerini yönetin. Değişiklikler misafir rezervasyon sayfasına anında yansır.</p></div></div>
+      <div class="page-head"><div><h1>Takvim / Fiyat</h1><p>Satışa kapalı günleri işaretleyin, sezon fiyat kurallarını ve oda kategorilerini yönetin. Kaydettiğiniz değişiklikler misafir rezervasyon sayfasına anında yansır.</p></div></div>
+      ${fiyatDurumHtml(biz)}
       <div class="cal-layout">
         <section class="card card-pad">
           <div class="cal-head">
@@ -1031,9 +1060,17 @@
         break;
       }
       case 'cal-toggle': {
+        if (!live.sifre) { toast('Kaydetmek için Dashboard\'da panel şifrenizi girin'); break; }
+        const onceki = DB.fiyatPaketi(CURRENT.business);
         const closed = DB.toggleClosed(CURRENT.business, el.dataset.day);
-        toast(closed ? 'Gün satışa kapatıldı' : 'Gün satışa açıldı');
         rerender();
+        fiyatKaydetDB(onceki, closed ? 'Gün satışa kapatıldı' : 'Gün satışa açıldı');
+        break;
+      }
+      case 'fiyat-onay': {
+        if (!live.sifre) { toast('Önce Dashboard\'da panel şifrenizi girin'); break; }
+        el.disabled = true;
+        fiyatKaydetDB(null, 'Teşekkürler, fiyatlar güncel olarak işaretlendi');
         break;
       }
       case 'cal-nav':
@@ -1132,10 +1169,12 @@
     if (f.id === 'priceForm') {
       const p = readPricing(f);
       if (!(p.base > 0) || !(p.roundTo > 0) || Object.values(p).some((v) => !Number.isFinite(v) || v < 0)) { toast('Lütfen geçerli değerler girin'); return; }
+      if (!live.sifre) { toast('Kaydetmek için Dashboard\'da panel şifrenizi girin'); return; }
+      const onceki = DB.fiyatPaketi(CURRENT.business);
       DB.setPricing(CURRENT.business, p);
       [...f.elements].filter((el) => el.name?.startsWith('cat:')).forEach((el) => DB.setRoomCat(CURRENT.business, el.name.slice(4), el.value));
-      toast('Fiyatlar ve kategoriler kaydedildi');
-      rerender();
+      f.querySelector('button[type="submit"]').textContent = 'Kaydediliyor…';
+      fiyatKaydetDB(onceki, 'Fiyatlar ve kategoriler kaydedildi');
       return;
     }
 

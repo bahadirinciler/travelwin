@@ -52,5 +52,9 @@
   /** Paylaşım kontrolü: kod(lar) için tıklama ve rezervasyon sayısı (kişisel veri yok). */
   const paylasimOzeti = (kodlar) => wrap(() => client.rpc('paylasim_ozeti', { kodlar }));
 
-  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum, tiklamaEkle, paylasimOzeti };
+  /** Otel fiyatları ve kapalı günler (supabase/fiyatlar.sql): herkes okur, yalnızca panel şifresiyle kaydedilir. */
+  const fiyatGetir = (otelId) => wrap(() => client.from('otel_fiyatlari').select('fiyat, guncellendi').eq('otel_id', otelId).maybeSingle());
+  const fiyatKaydet = (sifre, otelId, fiyat) => wrap(() => client.rpc('fiyat_kaydet', { sifre, o_id: otelId, yeni: fiyat }));
+
+  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum, tiklamaEkle, paylasimOzeti, fiyatGetir, fiyatKaydet };
 })();

@@ -313,6 +313,31 @@
       const b = DB.business(businessId); if (!b) return null;
       b.pricing = { ...b.pricing, ...p }; save(state); return b.pricing;
     },
+    /** Veritabanına giden fiyat paketi: sezon kuralları + oda kategorileri + kapalı günler. */
+    fiyatPaketi(businessId) {
+      const b = DB.business(businessId); if (!b) return null;
+      return { pricing: b.pricing || null, cats: Object.fromEntries((b.rooms || []).map((r) => [r.id, r.cat || 1])), closed: [...(b.closed || [])].sort() };
+    },
+    /** Veritabanından gelen fiyat paketini uygular (doğrulayarak). Değişiklik olduysa true döner. */
+    fiyatUygula(businessId, f, guncellendi) {
+      const b = DB.business(businessId); if (!b || !f || typeof f !== 'object') return false;
+      const before = JSON.stringify([DB.fiyatPaketi(businessId), b.fiyatGuncel || null]);
+      const p = f.pricing;
+      const okNum = (v) => Number.isFinite(v) && v >= 0;
+      if (p && typeof p === 'object' && p.base > 0 && p.roundTo > 0 && Object.values(p).every(okNum)) b.pricing = { ...b.pricing, ...p };
+      if (f.cats && typeof f.cats === 'object') (b.rooms || []).forEach((r) => { const c = +f.cats[r.id]; if (c >= 1 && c <= 4) r.cat = Math.round(c); });
+      if (Array.isArray(f.closed)) b.closed = f.closed.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+      if (guncellendi) b.fiyatGuncel = guncellendi;
+      save(state);
+      return JSON.stringify([DB.fiyatPaketi(businessId), b.fiyatGuncel || null]) !== before;
+    },
+    /** Güncel fiyatı Supabase'den çekip uygular; bağlantı yoksa yerel/varsayılan fiyat kalır. */
+    async fiyatEsitle(businessId) {
+      if (!window.TLSupa?.ready) return false;
+      const { data, error } = await TLSupa.fiyatGetir(businessId);
+      if (error || !data) return false;
+      return DB.fiyatUygula(businessId, data.fiyat, data.guncellendi);
+    },
     setRoomCat(businessId, roomId, cat) {
       const r = DB.business(businessId)?.rooms?.find((x) => x.id === roomId);
       if (!r) return null;

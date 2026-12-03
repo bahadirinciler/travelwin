@@ -312,6 +312,8 @@
     return;
   }
   render();
+  // Otelin panelden kaydettiği güncel fiyat ve kapalı günler (varsa) — değiştiyse sayfayı yenile.
+  DB.fiyatEsitle(biz.id).then((changed) => { if (changed) render(); });
 
   /* ---------- Olaylar ---------- */
   /* ---------- Galeri (lightbox) ---------- */
