@@ -1554,3 +1554,10 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .pk-res { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg, #f6f6f4); font-size: 14.5px; }
 .pk-res.ok { background: #e3f4ec; color: #0f5d43; }
 .pk-table td small { display: block; color: var(--ink-3); }
+
+/* Otel kartı: fiyat yerine paylaşım hediyesi (fiyat tarih/oda seçilince otel sayfasında) */
+.hcard-gift { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2, #475569); }
+.hcard-gift > svg { width: 18px; height: 18px; color: var(--terra); flex: none; }
+.hcard-gift b { color: var(--ink); font-weight: 700; }
+.hcard-gift span { display: inline-flex; align-items: center; gap: 4px; color: var(--terra); font-weight: 600; margin-left: auto; }
+.hcard-gift span svg { width: 14px; height: 14px; }

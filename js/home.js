@@ -28,7 +28,7 @@
     const inner = `
       <div class="hcard-media">
         <img src="${esc(h.img)}" alt="${esc(h.name)}, ${esc(h.region)}" loading="lazy" />
-        <span class="hcard-badge">%10 Kapora ile Yerini Ayırt</span>
+        <span class="hcard-badge">%10 ön ödemeyle yerini ayır</span>
       </div>
       <div class="hcard-body">
         <div class="hcard-top">
@@ -36,7 +36,7 @@
           <span class="hcard-loc">${ic('pin')} ${esc(h.region)}</span>
         </div>
         <p class="hcard-tags">${h.tags.map(esc).join(' <span aria-hidden="true">•</span> ')}</p>
-        <p class="hcard-price"><s>${money(h.from)}</s> <b>${money(DB.guestPrice(h.from, true).total)}</b> <small>/ gece'den</small></p>
+        <p class="hcard-gift">${ic('gift')} <b>%${DB.PRICING.GUEST} paylaşım hediyesi</b> <span>Tarih seç, fiyatı gör ${ic('arrow')}</span></p>
       </div>`;
     return `<a class="hcard" href="${hotelUrl(h.id)}" data-region="${esc(h.region)}">${inner}</a>`;
   }

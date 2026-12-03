@@ -201,14 +201,14 @@
       ? `<div class="share-gate on">${ic('check')}<p><b>Paylaşım hediyen aktif.</b> %${PRICING.GUEST} indirim fiyatına işlendi. Konaklaman sırasında kısa bir video paylaşırsan çok seviniriz.</p></div>`
       : `<div class="share-gate">${ic('gift')}<p><b>%${PRICING.GUEST} indirimini paylaşarak aç.</b> Bir sonraki adımda hazır tatil kartını hikâyende paylaş; indirim fiyatına anında işlensin.</p></div>`;
   }
-  const bookLabel = (q) => (!st.share ? `Paylaş, %${PRICING.GUEST} İndirimle Devam Et` : q ? `${money(q.deposit)} Ön Ödeme ile Yerini Ayırt` : 'Ön Ödeme ile Yerini Ayırt');
+  const bookLabel = (q) => (!st.share ? `Paylaş, %${PRICING.GUEST} İndirimle Devam Et` : q ? `${money(q.deposit)} Ön Ödemeyle Yerini Ayır` : 'Ön Ödemeyle Yerini Ayır');
 
   /** Oda kartı fiyatı: tarih seçiliyse o konaklamanın gecelik ortalaması, değilse en düşük sezon fiyatı. */
   function roomPriceHtml(x) {
     const q = quote(x);
     let list, label;
     if (q) { list = Math.round(q.list / q.nights); label = q.groups.length > 1 ? '/ gece (ort.)' : '/ gece'; }
-    else { list = DB.fromPrice(biz, x); label = biz.pricing ? "/ gece'den · 2 kişi" : '/ gece'; }
+    else { list = DB.fromPrice(biz, x); label = biz.pricing ? '/ gece · 2 kişi · en düşük' : '/ gece'; }
     const net = DB.guestPrice(list, true).total; // paylaşım fiyatı (vitrin)
     return `<span class="gh-room-price" data-rp="${x.id}"><s>${money(list)}</s><b>${money(net)}</b><small>${label}</small></span>`;
   }
