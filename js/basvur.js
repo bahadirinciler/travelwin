@@ -14,7 +14,7 @@
   const toast = (m) => { $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $toast.classList.remove('show'), 3200); };
 
   const KVKK = 'Bilgilerimin yalnızca Turizmlink katılımım hakkında benimle iletişim kurulması için kullanılmasını kabul ediyorum.';
-  const KVKK_NOTE = 'Bilgilerin üçüncü kişilerle paylaşılmaz, reklam listelerine eklenmez. Silinmesini istediğinde bize yazman yeterli.';
+  const KVKK_NOTE = 'Bilgilerin üçüncü kişilerle paylaşılmaz; aşağıdaki izni vermediğin sürece sana kampanya mesajı gönderilmez. Silinmesini istediğinde bize yazman yeterli.';
 
   const F = {
     name: { name: 'ad_soyad', label: 'Ad soyad', type: 'text', auto: 'name', req: true, ph: 'Adın ve soyadın' },
@@ -122,6 +122,7 @@
         <form id="jnForm" class="form-grid" novalidate>
           ${t.fields.map(fieldHtml).join('')}
           <label class="jn-check full"><input type="checkbox" name="kvkk" required /> <span>${KVKK}<small>${KVKK_NOTE}</small></span></label>
+          <label class="jn-check full"><input type="checkbox" name="ileti" /> <span>${esc(DB.ILETI_IZNI)} <small>İsteğe bağlı.</small></span></label>
           <button type="submit" class="mbtn mbtn-cta jn-submit full">${esc(t.cta)} ${ic('arrow')}</button>
         </form>
       </section>`;
@@ -171,6 +172,7 @@
       web: val(f, 'web') || null,
       notlar: notlar || null,
       kvkk_onay: true,
+      ileti_izni: !!f.elements.ileti?.checked,
     };
 
     const btn = f.querySelector('button[type="submit"]');

@@ -119,6 +119,7 @@
       { href: '#/b/dashboard', label: 'Dashboard', short: 'Panel', icon: 'grid', group: 'Otel yönetimi' },
       { href: '#/b/requests', label: 'Gelen Rezervasyon Talepleri', short: 'Talepler', icon: 'inbox', group: 'Otel yönetimi' },
       { href: '#/b/calendar', label: 'Takvim / Fiyat', short: 'Takvim', icon: 'calendar', group: 'Otel yönetimi' },
+      { href: '#/b/share', label: 'Paylaşım Kontrolü', short: 'Paylaşım', icon: 'gift', group: 'Otel yönetimi' },
       { href: '#/b/payouts', label: 'Hakediş Raporu', short: 'Hakediş', icon: 'chart', group: 'Otel yönetimi' },
       { href: '#/b/apps', label: 'Elçi başvuruları', short: 'Elçiler', icon: 'users', group: 'Elçi programı' },
       { href: '#/b/offers', label: 'Tekliflerim', icon: 'tag', group: 'Elçi programı', mobile: false },
@@ -507,6 +508,58 @@
       </section>`;
   }
 
+  /* ---- Aşama 0: Paylaşım Kontrolü (otelin kendi direkt misafiri) ---- */
+  const pk = { lookup: null, err: '', list: null, listErr: '', loading: false };
+  const fmtWhen = (v) => (v ? new Date(v).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+  async function loadPkList() {
+    if (!live.sifre || pk.loading) return;
+    pk.loading = true;
+    const biz = DB.business(CURRENT.business);
+    const { data, error } = await TLSupa.basvuruListesi(live.sifre);
+    if (error) { pk.loading = false; pk.listErr = 'Misafir listesi şu an alınamadı.'; pk.list = []; rerender(); return; }
+    const rows = (data || []).filter((r) => r.tip === 'misafir' && r.otel_adi === biz.name).slice(0, 100);
+    const { data: ozet } = rows.length ? await TLSupa.paylasimOzeti(rows.map((r) => r.kod).filter(Boolean)) : { data: [] };
+    const by = Object.fromEntries((ozet || []).map((o) => [o.kod, o]));
+    pk.list = rows.map((r) => ({ ...r, oz: by[String(r.kod || '').toLowerCase()] || { tiklama: 0 } }));
+    pk.listErr = ''; pk.loading = false;
+    if (location.hash === '#/b/share') rerender();
+  }
+  function viewBusinessShare() {
+    const biz = DB.business(CURRENT.business);
+    const guestUrl = `https://turizmlink.com/paylas.html?h=${encodeURIComponent(biz.id)}`;
+    if (live.sifre && !pk.list && !pk.loading) setTimeout(loadPkList);
+    const res = pk.lookup;
+    return `
+      <div class="page-head"><div><h1>Paylaşım Kontrolü</h1><p>Kendi kanalınızdan (telefon, web sitesi, kapıdan) gelen misafirinize %${PRICING.GUEST} paylaşım hediyesi verin; karşılığında oteliniz hikâyesinde paylaşılsın. Bu misafirlerden Turizmlink payı alınmaz. Paylaşımdan gelen arkadaşları Turizmlink üzerinden ayırtınca standart %${PRICING.TOTAL} model işler.</p></div></div>
+      <div class="pk-grid">
+        <section class="card card-pad">
+          <h2 class="section-title">1. Misafirinize bu linki verin</h2>
+          <p class="muted">Girişte WhatsApp'tan gönderin ya da resepsiyona QR olarak koyun. Misafir adını yazar, ${esc(biz.name)} kartını ve kişisel davet linkini alır.</p>
+          <div class="pk-link"><input class="input" readonly value="${esc(guestUrl)}" aria-label="Misafir paylaşım linki" /><button class="btn btn-primary" data-action="copy" data-url="${esc(guestUrl)}">${ic('copy')} Kopyala</button></div>
+        </section>
+        <section class="card card-pad">
+          <h2 class="section-title">2. Çıkışta kodu kontrol edin</h2>
+          <p class="muted">Misafir ekranındaki kodu yazın. Linkine ziyaret geldiyse paylaşım yapılmıştır; %${PRICING.GUEST} hediyeyi hesaptan düşebilirsiniz. Hikâyeyi misafirin telefonunda da görebilirsiniz.</p>
+          <form class="pk-link" id="pkForm" novalidate><input class="input" id="pk-code" placeholder="ör. ayseyilmaz-k4p" autocomplete="off" /><button class="btn btn-primary" type="submit">${ic('search')} Kontrol et</button></form>
+          ${pk.err ? `<p class="lg-err">${esc(pk.err)}</p>` : ''}
+          ${res ? `<div class="pk-res ${res.tiklama ? 'ok' : ''}">${res.tiklama
+            ? `${ic('check')} <b>${esc(res.kod)}</b>: linke <b>${res.tiklama}</b> ziyaret geldi (son: ${fmtWhen(res.son_tiklama)})${res.rezervasyon ? ` · ${res.rezervasyon} rezervasyon` : ''}. Paylaşım görüldü, hediyeyi düşebilirsiniz.`
+            : `<b>${esc(res.kod)}</b>: henüz ziyaret yok. Misafirden hikâyesini göstermesini rica edebilirsiniz.`}</div>` : ''}
+        </section>
+        <section class="card card-pad">
+          <h2 class="section-title">Kartını alan misafirler</h2>
+          ${!live.sifre ? `<p class="muted">Listeyi görmek için Dashboard'da panel şifrenizi girin.</p>`
+            : pk.listErr ? `<p class="lg-err">${esc(pk.listErr)}</p>`
+            : !pk.list ? '<p class="muted">Yükleniyor…</p>'
+            : !pk.list.length ? '<p class="muted">Henüz kart alan misafir yok.</p>'
+            : `<div class="table-wrap"><table class="table pk-table"><thead><tr><th>Misafir</th><th>Kod</th><th class="num">Ziyaret</th><th>Kayıt</th></tr></thead><tbody>
+              ${pk.list.map((r) => `<tr><td><b>${esc(r.ad_soyad)}</b><small>${r.ileti_izni ? 'İleti izni var' : 'İleti izni yok'}</small></td><td><code>${esc(r.kod || '—')}</code></td><td class="num">${r.oz.tiklama ? `<b>${r.oz.tiklama}</b>` : '0'}</td><td>${fmtWhen(r.created_at)}</td></tr>`).join('')}
+            </tbody></table></div>`}
+          ${live.sifre ? `<button class="btn btn-ghost btn-sm" data-action="pk-refresh" style="margin-top:12px">${ic('clock')} Yenile</button>` : ''}
+        </section>
+      </div>`;
+  }
+
   function viewBusinessDashboard() {
     const biz = DB.business(CURRENT.business);
     const rows = live.rows;
@@ -774,6 +827,7 @@
     '/c/dashboard': viewCreatorDashboard,
     '/c/media': viewCreatorMedia,
     '/b/calendar': viewBusinessCalendar,
+    '/b/share': viewBusinessShare,
     '/b/payouts': viewBusinessPayouts,
     '/c/offers': viewCreatorOffers,
     '/c/apps': viewCreatorApps,
@@ -827,6 +881,9 @@
         break;
       case 'copy':
         copy(el.dataset.url);
+        break;
+      case 'pk-refresh':
+        pk.list = null; rerender();
         break;
       case 'decide': {
         const ok = el.dataset.ok === '1';
@@ -968,6 +1025,17 @@
       if (!v) { f.querySelector('#live-pass').focus(); return; }
       f.querySelector('button').textContent = 'Yükleniyor…';
       loadLive(v);
+      return;
+    }
+    if (f.id === 'pkForm') {
+      const v = f.querySelector('#pk-code').value.trim().toLowerCase();
+      if (v.length < 3) { f.querySelector('#pk-code').focus(); return; }
+      f.querySelector('button').textContent = 'Kontrol ediliyor…';
+      TLSupa.paylasimOzeti([v]).then(({ data, error }) => {
+        pk.err = error ? 'Kontrol şu an yapılamadı, lütfen tekrar deneyin.' : '';
+        pk.lookup = error ? null : ((data || [])[0] || { kod: v, tiklama: 0 });
+        rerender();
+      });
       return;
     }
     if (f.id === 'elciForm') {

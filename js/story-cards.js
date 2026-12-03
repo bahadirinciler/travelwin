@@ -75,6 +75,17 @@
     g.addColorStop(0, `rgba(16,26,28,${a0})`); g.addColorStop(1, `rgba(16,26,28,${a1})`);
     ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
   }
+  /* Reklam etiketi: komisyon/indirim karşılığı paylaşım ticari reklamdır (Ticaret Bakanlığı kılavuzu).
+     Küçük ve zeminle uyumlu tonda, ama okunur kalır. */
+  const AD_TAG = '#işbirliği';
+  function adTag(ctx, x, y, color, align = 'right') {
+    ctx.save();
+    setFont(ctx, '600', 30, SANS); track(ctx, 1); ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    // Fotoğraf üzerinde (beyaz yazı) hafif gölge: açık zeminde de okunur kalsın.
+    if (color.startsWith('rgba(255')) { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8; }
+    ctx.fillStyle = color; ctx.fillText(AD_TAG, x, y);
+    ctx.restore();
+  }
   function photoOr(ctx, img, x, y, w, h) {
     if (img) coverImg(ctx, img, x, y, w, h);
     else { ctx.fillStyle = C.ink; ctx.fillRect(x, y, w, h); }
@@ -88,6 +99,7 @@
     shade(ctx, H * 0.38, H, 0, 0.94);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     setFont(ctx, '600', 50, SERIF); track(ctx, 0); ctx.fillStyle = '#fff'; ctx.fillText('Turizmlink', 80, 140);
+    adTag(ctx, 1000, 136, 'rgba(255,255,255,.66)');
 
     // Alttan yukarı yerleşim
     const cardH = 160, cardY = H - 110 - cardH;
@@ -147,6 +159,7 @@
     msg.forEach((m, i) => ctx.fillText(m, 124, boxY + 92 + i * 54));
     setFont(ctx, '700', lk.size, SANS); ctx.fillStyle = C.peach;
     ctx.fillText(lk.lines[0], 124, boxY + 92 + (msg.length - 1) * 54 + 30 + lk.size + 14);
+    adTag(ctx, 1000, H - 44, 'rgba(30,45,47,.5)');
   }
 
   // 3) Minimal: yalnız atmosfer fotoğrafı + zarif serif imza
@@ -170,6 +183,7 @@
     const lk = fit(ctx, d.linkText, '600', SANS, 28, 20, 900, 1);
     ctx.fillText(lk.lines[0], W / 2, H - 110);
     ctx.textAlign = 'left';
+    adTag(ctx, 1000, 110, 'rgba(255,255,255,.62)');
   }
 
   const TEMPLATES = [
@@ -190,5 +204,5 @@
   }
   const toBlob = (cv) => new Promise((res) => { try { cv.toBlob((b) => res(b), 'image/png'); } catch (e) { res(null); } });
 
-  window.TLStory = { codeFor, slug, TEMPLATES: TEMPLATES.map(({ id, label }) => ({ id, label })), render, toBlob };
+  window.TLStory = { AD_TAG, codeFor, slug, TEMPLATES: TEMPLATES.map(({ id, label }) => ({ id, label })), render, toBlob };
 })();

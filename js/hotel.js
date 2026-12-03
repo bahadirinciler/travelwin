@@ -63,6 +63,8 @@
   // Odalar: otelin oda listesi yoksa teklif paketini tek "oda" olarak göster.
   const rooms = biz.rooms?.length ? biz.rooms : offer ? [{ id: 'pkg', name: offer.title, guests: offer.stay?.guests || 2, price: offer.price }] : [];
 
+  // Gerçek tıklama kaydı (Supabase): yalnızca linkte ?ref= varsa, oturumda kod başına bir kez.
+  if (params.get('ref') && /^[A-Za-z0-9ÇĞİÖŞÜçğıöşü-]{3,20}$/.test(code) && window.TLSupa) TLSupa.tiklamaEkle(code, 'otel');
   // Tıklama: aynı oturumda bir kez say.
   if (hasRef) {
     try {
@@ -282,6 +284,7 @@
               <div class="field full"><label for="g-phone">Telefon</label><input class="input" id="g-phone" name="phone" type="tel" autocomplete="tel" required placeholder="05xx xxx xx xx" /></div>
               <div class="field full"><label for="g-name">Ad soyad</label><input class="input" id="g-name" name="guestName" autocomplete="name" required placeholder="Adınız ve soyadınız" /></div>
               <div class="field full"><label for="g-email">E-posta</label><input class="input" id="g-email" name="email" type="email" autocomplete="email" required placeholder="ornek@eposta.com" /></div>
+              <label class="cf-check cf-optin full"><input type="checkbox" name="ileti" id="g-ileti" /> <span>${esc(DB.ILETI_IZNI)} <small>(isteğe bağlı)</small></span></label>
             </div>
             <div id="shareGate">${shareGateHtml()}</div>
             <button class="btn btn-accent btn-block btn-book" type="submit">${ic('lock')} <span class="book-label">${bookLabel(quote())}</span></button>
@@ -506,7 +509,7 @@
     const link = `https://turizmlink.com/?ref=${myCode}`;
     share = {
       code: myCode, link, tpl: 'klasik', canvases: {}, blobs: {},
-      text: `Bekle bizi ${biz.name}! 🌿 Turizmlink üzerinden yerimizi ayırttık. Sen de benim davet linkimle rezervasyon yaparsan anında %${PRICING.GUEST} indirim kazanıyorsun: ${link}`,
+      text: `${TLStory.AD_TAG} Bekle bizi ${biz.name}! 🌿 Turizmlink üzerinden yerimizi ayırttık. Sen de benim davet linkimle rezervasyon yaparsan anında %${PRICING.GUEST} indirim kazanıyorsun: ${link}`,
     };
     try { localStorage.setItem('turizmlink:mycode', JSON.stringify({ code: myCode, at: Date.now() })); } catch (e) { /* yoksay */ }
   }
@@ -626,7 +629,7 @@
     const email = f.email.value.trim();
     if (!name || !phone) { toast('Ad soyad ve telefon gerekli.'); (name ? f.phone : f.guestName).focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Lütfen geçerli bir e-posta adresi girin.'); f.email.focus(); return; }
-    pending = { name, phone, email, guests: q.persons, kids: st.kids, quote: q };
+    pending = { name, phone, email, guests: q.persons, kids: st.kids, quote: q, ileti: !!f.elements.ileti?.checked };
     ensureShare(name, email);
     if (!st.share && share) openGate();
     else openModal(confirmHtml());
@@ -656,7 +659,7 @@
     if (err) { toast(err[1]); f.querySelector(`#${err[0]}`).focus(); return; }
 
     // Kart bilgisi saklanmaz; rezervasyon Supabase'e kaydedilir.
-    const { name, phone, email, guests, kids, quote: q } = pending;
+    const { name, phone, email, guests, kids, quote: q, ileti } = pending;
     const btn = f.querySelector('button[type="submit"]');
     const btnHtml = btn.innerHTML;
     btn.disabled = true; btn.textContent = 'Kaydediliyor…';
@@ -674,6 +677,7 @@
       elci_kodu: refCode || null,
       elci_payi: refCode ? DB.pct(q.list, PRICING.CREATOR) : 0,
       durum: 'bekliyor',
+      ileti_izni: !!ileti,
     });
     if (error) {
       console.error('Rezervasyon kaydı:', error);

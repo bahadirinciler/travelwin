@@ -5,7 +5,8 @@
    - Misafir: rezervasyonlar tablosuna yalnızca EKLEME yapabilir, okuyamaz.
    - Otel paneli: kayıtları yalnızca panel şifresiyle çalışan fonksiyonla okur/günceller.
    - Elçi: yalnızca kendi kodunun sayısını ve kazancını görür (kişisel veri yok).
-   - Başvurular (basvur.html): ziyaretçi yalnızca EKLER; liste panel şifresiyle (supabase/basvurular.sql). */
+   - Başvurular (basvur.html, paylas.html): ziyaretçi yalnızca EKLER; liste panel şifresiyle (supabase/basvurular.sql).
+   - Link tıklamaları: ziyaretçi yalnızca EKLER; otel yalnızca sayıları görür (supabase/asama0.sql). */
 (function () {
   const SUPABASE_URL = 'https://stjapjlqogxzjbngmgei.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Liq7KE2LudwZskNgF81kwA_qwIZVXUs';
@@ -38,5 +39,18 @@
   const basvuruListesi = (sifre) => wrap(() => client.rpc('basvuru_listesi', { sifre }));
   const basvuruDurum = (sifre, id, durum) => wrap(() => client.rpc('basvuru_durum', { sifre, b_id: String(id), yeni_durum: durum }));
 
-  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum };
+  /** Elçi linki tıklaması: yalnızca ekleme (supabase/asama0.sql). Aynı oturumda kod başına bir kez. */
+  const tiklamaEkle = (kod, sayfa) => {
+    try {
+      const k = `turizmlink:tik:${String(kod).toLowerCase()}`;
+      if (sessionStorage.getItem(k)) return Promise.resolve({ data: null, error: null });
+      sessionStorage.setItem(k, '1');
+    } catch (e) { /* yoksay */ }
+    return wrap(() => client.from('link_tiklamalari').insert({ kod: String(kod).slice(0, 40), sayfa: sayfa || null }));
+  };
+
+  /** Paylaşım kontrolü: kod(lar) için tıklama ve rezervasyon sayısı (kişisel veri yok). */
+  const paylasimOzeti = (kodlar) => wrap(() => client.rpc('paylasim_ozeti', { kodlar }));
+
+  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum, tiklamaEkle, paylasimOzeti };
 })();

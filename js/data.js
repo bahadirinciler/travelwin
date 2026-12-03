@@ -346,6 +346,9 @@
       return { list: q.list, discount: q.discount || 0, paid: q.total, creator, platform, deposit, net: q.total - deposit };
     },
 
+    /** Ticari ileti izni metni (ayrı, isteğe bağlı, işaretsiz gelir; KVKK onayından bağımsız). */
+    ILETI_IZNI: 'Turizmlink\'ten yeni lokasyon, kampanya ve tatil hatırlatmalarını (e-posta, SMS, WhatsApp) almak istiyorum. İstediğim an tek mesajla vazgeçebilirim.',
+
     /** Aktif elçi kodu: URL'deki ?ref= (görülünce 30 gün hatırlanır) yoksa hafızadaki kod.
         Biçimi geçersiz kodlar yok sayılır. Ana sayfa ve otel sayfası aynı kodu kullanır. */
     activeRef() {

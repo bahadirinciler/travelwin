@@ -7,6 +7,8 @@
 
   /* ---------- Elçi kodu (URL ?ref= veya 30 gün hafıza) ---------- */
   const ref = DB.activeRef();
+  const urlRef = new URLSearchParams(location.search).get('ref');
+  if (ref && urlRef && window.TLSupa) TLSupa.tiklamaEkle(ref, 'ana-sayfa');
   const refApp = ref ? DB.byCode(ref) : null;
   const refName = refApp ? DB.creator(refApp.creatorId)?.name : '';
   const hotelUrl = (id) => `hotel.html?h=${encodeURIComponent(id)}${ref ? `&ref=${encodeURIComponent(ref)}` : ''}`;
