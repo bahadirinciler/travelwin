@@ -1592,3 +1592,50 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .fy-bar.ok > svg { color: var(--success); }
 .fy-bar.warn { background: var(--warn-soft); }
 .fy-bar.warn > svg { color: var(--warn); }
+
+/* Takvim / Fiyat (sade düzen): önce fiyat listesi, değiştirme açılır panelde, sonra kapalı günler */
+.fy-list, .fy-cal { margin-bottom: 18px; }
+.fy-list .gh-h2, .fy-cal .gh-h2 { margin: 0 0 4px; }
+.fy-sub { margin: 0 0 14px; font-size: 13.5px; }
+.fy-note { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
+.fy-note svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.fy-edit { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+.fy-edit > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.fy-edit > summary::-webkit-details-marker { display: none; }
+.fy-edit[open] > summary { margin-bottom: 14px; }
+.fy-edit .price-rules { margin-top: 0; }
+.fy-h3 { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.fy-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.fy-cat { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.fy-cat b { display: block; font-size: 14px; }
+.fy-cat small { color: var(--ink-3); font-size: 12px; }
+.fy-cat .select { width: auto; min-width: 128px; }
+.fy-cal .xcal-grid { max-width: 640px; }
+.fy-cal .cal-head { max-width: 640px; }
+.matrix td small { max-width: 220px; }
+.matrix-m { display: none; }
+@media (max-width: 640px) {
+  #priceMatrix .matrix { display: none; }
+  #priceMatrix.table-wrap { overflow: visible; }
+  .matrix-m { display: grid; gap: 12px; }
+  .mm-cat { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .mm-cat > b { display: block; font-size: 15px; }
+  .mm-cat > small { display: block; color: var(--ink-3); font-size: 12px; margin-bottom: 8px; }
+  .mm-cat dl { margin: 0; display: grid; gap: 2px; }
+  .mm-cat dl > div { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 8px; font-size: 14px; }
+  .mm-cat dl > div.peak { background: var(--emerald-soft); color: var(--emerald-2); font-weight: 700; }
+  .mm-cat dt { margin: 0; } .mm-cat dd { margin: 0; font-variant-numeric: tabular-nums; }
+}
+
+/* Hücre sabit fiyatı */
+.matrix td.is-fixed, .mm-cat dl > div.is-fixed { position: relative; text-decoration: underline dotted var(--terra); text-underline-offset: 4px; }
+.matrix td.is-fixed::after { content: "sabit"; display: block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--terra); text-transform: uppercase; }
+.mm-cat dl > div.is-fixed dd::after { content: " · sabit"; font-size: 11px; color: var(--terra); font-weight: 700; }
+.fg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.fg-cat { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 4px; }
+.fg-cat > b { font-size: 14.5px; margin-bottom: 2px; }
+.fg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.fg-row .rule-in { max-width: 120px; }
+.fg-row .input { padding-block: 6px; text-align: right; }
+.fg-row .input::placeholder { color: var(--ink-3); opacity: .55; }
+.fg-row.is-fixed .input { border-color: var(--terra); font-weight: 700; }

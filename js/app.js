@@ -716,22 +716,44 @@
   })() };
 
   // Fiyat formu alanları: [anahtar, etiket, tür] — tür 'pct' ise % olarak gösterilir
+  // Yüzde alanları en fazla 90 (indirim) / 100 (artış): yanlışlıkla TL yazılıp eksi fiyat çıkmasın.
   const PRICE_FIELDS = [
-    ['base', 'Temmuz · 1. kategori · 2 kişi', 'tl'], ['step', 'Kategori artışı (bir öncekine göre)', 'pct'],
-    ['jun', 'Haziran = Temmuz −', 'pct'], ['may', 'Mayıs = Haziran −', 'pct'], ['apr', 'Nisan = Mayıs −', 'pct'],
-    ['aug', 'Ağustos = Temmuz +', 'pct'], ['extra', 'Ek kişi (7+ yaş), kişi başı gecelik', 'tl'],
+    ['base', 'Temmuz fiyatı (1. kategori, 2 kişi)', 'tl'], ['step', 'Her üst kategori % kaç pahalı?', 'pct', 100],
+    ['jun', 'Haziran, Temmuz\'dan % kaç ucuz?', 'pct', 90], ['may', 'Mayıs, Haziran\'dan % kaç ucuz?', 'pct', 90], ['apr', 'Nisan, Mayıs\'tan % kaç ucuz?', 'pct', 90],
+    ['aug', 'Ağustos, Temmuz\'dan % kaç pahalı?', 'pct', 100], ['extra', 'Ek kişi (7+ yaş), kişi başı gecelik', 'tl'],
     ['single', 'Tek kişi indirimi, gecelik', 'tl'], ['roundTo', 'Yukarı yuvarlama katı', 'tl'],
   ];
+  /** Formdaki hücre sabit fiyatları: fx:kategori:sezon → { kategori: { sezon: fiyat } } (boş hücre = kural). */
+  function readFixed(form) {
+    const fx = {};
+    [...form.elements].filter((el) => el.name?.startsWith('fx:') && el.value.trim() !== '').forEach((el) => {
+      const [, c, k] = el.name.split(':'); (fx[c] = fx[c] || {})[k] = Math.round(+el.value);
+    });
+    return fx;
+  }
   function readPricing(form) {
     const p = {};
     PRICE_FIELDS.forEach(([k, , t]) => { const v = +form.elements[k].value; p[k] = t === 'pct' ? v / 100 : v; });
+    p.fixed = readFixed(form);
     return p;
   }
-  function priceMatrixHtml(biz, pricing) {
+  /** Düzenleme: her kategori × sezon hücresine isteğe bağlı sabit fiyat (soluk yazı = kuralın hesapladığı fiyat). */
+  function priceGridHtml(biz) {
+    const P = biz.pricing, rule = DB.seasonTable({ ...P, fixed: {} }), fx = P.fixed || {};
+    return [1, 2, 3, 4].map((c) => `<div class="fg-cat"><b>${c}. kategori</b>
+      ${DB.SEASONS.map((x) => `<label class="fg-row ${fx[c]?.[x.key] ? 'is-fixed' : ''}"><span>${x.label}</span><span class="rule-in">₺<input class="input" type="number" inputmode="numeric" min="1" step="any" name="fx:${c}:${x.key}" placeholder="${rule[c][x.key]}" value="${fx[c]?.[x.key] || ''}" aria-label="${c}. kategori ${x.label} sabit fiyat" /></span></label>`).join('')}
+    </div>`).join('');
+  }
+  function priceMatrixHtml(biz, pricing, cats = {}) {
     const t = DB.seasonTable({ ...biz.pricing, ...pricing });
-    const roomsOf = (c) => (biz.rooms || []).filter((r) => (r.cat || 1) === c).map((r) => r.name).join(', ') || '—';
+    const catOf = (r) => +cats[r.id] || r.cat || 1;
+    const fx = { ...biz.pricing, ...pricing }.fixed || {};
+    const fixedOf = (c, k) => !!fx[c]?.[k];
+    const roomsOf = (c) => (biz.rooms || []).filter((r) => catOf(r) === c).map((r) => r.name).join(', ') || 'Bu kategoride oda yok';
     return `<table class="matrix"><thead><tr><th>Kategori</th>${DB.SEASONS.map((x) => `<th class="num">${x.label}<small>${x.range}</small></th>`).join('')}</tr></thead>
-      <tbody>${[1, 2, 3, 4].map((c) => `<tr><td><b>${c}. kategori</b><small>${esc(roomsOf(c))}</small></td>${DB.SEASONS.map((x) => `<td class="num ${x.key === 'jul' || x.key === 'aug' ? 'peak' : ''}">${money(t[c][x.key])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      <tbody>${[1, 2, 3, 4].map((c) => `<tr><td><b>${c}. kategori</b><small>${esc(roomsOf(c))}</small></td>${DB.SEASONS.map((x) => `<td class="num ${x.key === 'jul' || x.key === 'aug' ? 'peak' : ''} ${fixedOf(c, x.key) ? 'is-fixed' : ''}" ${fixedOf(c, x.key) ? 'title="Sabit fiyat (elle girildi)"' : ''}>${money(t[c][x.key])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="matrix-m">${[1, 2, 3, 4].map((c) => `<div class="mm-cat"><b>${c}. kategori</b><small>${esc(roomsOf(c))}</small>
+        <dl>${DB.SEASONS.map((x) => `<div class="${x.key === 'jul' || x.key === 'aug' ? 'peak' : ''} ${fixedOf(c, x.key) ? 'is-fixed' : ''}"><dt>${x.label}</dt><dd>${money(t[c][x.key])}</dd></div>`).join('')}</dl></div>`).join('')}</div>`;
   }
   /* ---- Fiyatlar veritabanında (otel_fiyatlari): kaydetmek için panel şifresi gerekir ---- */
   const FIYAT_HATIRLAT_GUN = 56; // 8 hafta: "fiyatlarınız hâlâ geçerli mi?"
@@ -783,46 +805,50 @@
       const off = !!biz.pricing && !DB.seasonOf(s);
       const cls = [past ? 'is-past' : '', off && !past ? 'is-off' : '', closed.has(s) ? 'is-closed' : '', booked[s] ? 'is-booked' : '', pendingDays.has(s) ? 'is-pending' : '', s === today ? 'is-today' : ''].filter(Boolean).join(' ');
       cells += `<button type="button" class="xcal-day ${cls}" data-action="cal-toggle" data-day="${s}" ${past || off ? 'disabled' : ''} aria-pressed="${closed.has(s)}" aria-label="${s}${closed.has(s) ? ' kapalı' : ''}">
-        <span>${d}</span>${booked[s] ? `<small>${booked[s]} rez.</small>` : closed.has(s) ? '<small>Kapalı</small>' : pendingDays.has(s) ? '<small>Talep</small>' : off && !past ? '<small>Sezon dışı</small>' : biz.pricing && !past ? `<small class="day-price">${money(DB.seasonTable(biz.pricing)[1][DB.seasonOf(s)]).replace('₺', '')}</small>` : ''}</button>`;
+        <span>${d}</span>${booked[s] ? `<small>${booked[s]} rez.</small>` : closed.has(s) ? '<small>Kapalı</small>' : pendingDays.has(s) ? '<small>Talep</small>' : off && !past ? '<small>Sezon dışı</small>' : ''}</button>`;
     }
     const thisMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const P = biz.pricing;
     return `
-      <div class="page-head"><div><h1>Takvim / Fiyat</h1><p>Satışa kapalı günleri işaretleyin, sezon fiyat kurallarını ve oda kategorilerini yönetin. Kaydettiğiniz değişiklikler misafir rezervasyon sayfasına anında yansır.</p></div></div>
+      <div class="page-head"><div><h1>Takvim / Fiyat</h1><p>Misafirin gördüğü fiyat listeniz ve satışa kapalı günleriniz. Kaydettiğiniz değişiklikler rezervasyon sayfasına anında yansır.</p></div></div>
       ${fiyatDurumHtml(biz)}
-      <div class="cal-layout">
-        <section class="card card-pad">
-          <div class="cal-head">
-            <button type="button" class="cal-nav" data-action="cal-nav" data-dir="-1" ${m > thisMonth ? '' : 'disabled'} aria-label="Önceki ay">${ic('arrow', 'flip')}</button>
-            <strong>${m.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</strong>
-            <button type="button" class="cal-nav" data-action="cal-nav" data-dir="1" aria-label="Sonraki ay">${ic('arrow')}</button>
-          </div>
-          <div class="xcal-grid">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((w) => `<span class="cal-wd">${w}</span>`).join('')}${cells}</div>
-          <div class="cal-legend"><span><i class="lg-open"></i>Satışa açık</span><span><i class="lg-closed"></i>Kapalı</span><span><i class="lg-booked"></i>Rezervasyon</span><span><i class="lg-pending"></i>Bekleyen talep</span>${P ? '<span><i class="lg-off"></i>Sezon dışı</span>' : ''}</div>
-          <p class="hint muted" style="margin:10px 0 0;font-size:12.5px">Sezon içindeki bir güne dokunarak satışa açın / kapatın. Gün üzerindeki fiyat: 1. kategori, 2 kişi. Sezon: 1 Nisan – 30 Ekim.</p>
-        </section>
-        <section class="card card-pad">
-          <h2 class="gh-h2">Oda kategorileri</h2>
-          <div class="price-list">
-            ${(biz.rooms || []).map((r) => `
-              <div class="price-row">
-                ${r.img ? `<img class="price-img" src="${esc(r.img)}" alt="" loading="lazy" />` : ''}
-                <div class="price-txt"><b>${esc(r.name)}</b><small>${r.guests} kişiye kadar${P ? ` · Temmuz ${money(DB.seasonTable(P)[r.cat || 1].jul)}` : ''}</small></div>
-                ${P ? `<select class="select cat-select" form="priceForm" name="cat:${r.id}" aria-label="${esc(r.name)} kategorisi">${[1, 2, 3, 4].map((c) => `<option value="${c}" ${(r.cat || 1) === c ? 'selected' : ''}>${c}. kategori</option>`).join('')}</select>` : ''}
-              </div>`).join('')}
-          </div>
-        </section>
-      </div>
       ${P ? `
-      <form class="card card-pad price-rules" id="priceForm">
-        <div class="sec-row"><h2 class="gh-h2">Sezon fiyatları (2 kişi, gecelik, kahvaltı dahil)</h2></div>
-        <div class="rule-grid">
-          ${PRICE_FIELDS.map(([k, label, t]) => `<label class="rule"><span>${label}</span><span class="rule-in">${t === 'pct' ? '%' : '₺'}<input class="input" type="number" name="${k}" min="0" step="${t === 'pct' ? 1 : 50}" value="${t === 'pct' ? Math.round(P[k] * 100) : P[k]}" /></span></label>`).join('')}
-        </div>
+      <section class="card card-pad fy-list">
+        <h2 class="gh-h2">Fiyat listeniz</h2>
+        <p class="muted fy-sub">2 kişi, gecelik, kahvaltı dahil. Satırlar oda kategorileri; altında o kategorideki odalar yazar.</p>
         <div class="table-wrap" id="priceMatrix">${priceMatrixHtml(biz, {})}</div>
-        <div class="info-box">${ic('info')}<span>1–15 Eylül = Temmuz · 16 Eylül–30 Ekim = Mayıs. Fiyatlar yukarı ${money(P.roundTo)} katına yuvarlanır. 2 kişinin dışındaki her 7+ yaş kişi +${money(P.extra)}, tek kişi −${money(P.single)}, 0–6 yaş ücretsiz. Elçi linkiyle gelen misafir %${PRICING.GUEST} indirim görür.</span></div>
-        <button class="btn btn-primary" type="submit">${ic('check')} Fiyatları ve kategorileri kaydet</button>
-      </form>` : ''}`;
+        <p class="fy-note">${ic('info')} Ek kişi (7 yaş ve üzeri) gecelik +${money(P.extra)} · tek kişi −${money(P.single)} · 0–6 yaş ücretsiz. Paylaşım hediyesini seçen misafir bu fiyatlardan %${PRICING.GUEST} indirimli öder.</p>
+        <details class="fy-edit">
+          <summary class="btn btn-ghost btn-sm">${ic('tag')} Fiyatları veya oda kategorilerini değiştir</summary>
+          <form class="price-rules" id="priceForm" novalidate>
+            <h3 class="fy-h3">1. Temel fiyat ve sezon farkları</h3>
+            <div class="rule-grid">
+              ${PRICE_FIELDS.map(([k, label, t, max]) => `<label class="rule"><span>${label}</span><span class="rule-in">${t === 'pct' ? '%' : '₺'}<input class="input" type="number" name="${k}" min="0" ${max ? `max="${max}"` : ''} step="${t === 'pct' ? 1 : 50}" value="${t === 'pct' ? Math.round(P[k] * 100) : P[k]}" /></span></label>`).join('')}
+            </div>
+            <p class="fy-note">${ic('info')} 1–15 Eylül = Temmuz · 16 Eylül–30 Ekim = Mayıs. Fiyatlar yukarı ${money(P.roundTo)} katına yuvarlanır. Yukarıdaki tablo siz yazdıkça güncellenir.</p>
+            <h3 class="fy-h3">2. Hangi oda hangi kategoride?</h3>
+            <div class="fy-cats">
+              ${(biz.rooms || []).map((r) => `<label class="fy-cat"><span><b>${esc(r.name)}</b><small>${r.guests} kişiye kadar</small></span>
+                <select class="select" name="cat:${r.id}" aria-label="${esc(r.name)} kategorisi">${[1, 2, 3, 4].map((c) => `<option value="${c}" ${(r.cat || 1) === c ? 'selected' : ''}>${c}. kategori</option>`).join('')}</select></label>`).join('')}
+            </div>
+            <h3 class="fy-h3">3. İsterseniz tek bir hücreye sabit fiyat yazın</h3>
+            <p class="fy-note">${ic('info')} Soluk rakam kuralın hesapladığı fiyattır. Bir hücreye rakam yazarsanız o kategori ve dönem için sizin fiyatınız geçer, diğerleri değişmez. Silerseniz kurala döner.</p>
+            <div class="fg-grid" id="priceGrid">${priceGridHtml(biz)}</div>
+            <button class="btn btn-primary" type="submit">${ic('check')} Kaydet</button>
+          </form>
+        </details>
+      </section>` : ''}
+      <section class="card card-pad fy-cal">
+        <h2 class="gh-h2">Satışa kapalı günler</h2>
+        <p class="muted fy-sub">Doluysanız ya da o gün misafir almayacaksanız güne dokunun; gün kapanır, misafir o tarihi seçemez. Tekrar dokunursanız açılır. Sezon: 1 Nisan – 30 Ekim.</p>
+        <div class="cal-head">
+          <button type="button" class="cal-nav" data-action="cal-nav" data-dir="-1" ${m > thisMonth ? '' : 'disabled'} aria-label="Önceki ay">${ic('arrow', 'flip')}</button>
+          <strong>${m.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" class="cal-nav" data-action="cal-nav" data-dir="1" aria-label="Sonraki ay">${ic('arrow')}</button>
+        </div>
+        <div class="xcal-grid">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((w) => `<span class="cal-wd">${w}</span>`).join('')}${cells}</div>
+        <div class="cal-legend"><span><i class="lg-open"></i>Açık</span><span><i class="lg-closed"></i>Kapalı</span><span><i class="lg-booked"></i>Rezervasyon</span><span><i class="lg-pending"></i>Bekleyen talep</span>${P ? '<span><i class="lg-off"></i>Sezon dışı</span>' : ''}</div>
+      </section>`;
   }
 
   /* ---------- Otel: Hakediş Raporu ---------- */
@@ -1108,7 +1134,11 @@
     const pf = t.form?.id === 'priceForm' ? t.form : null;
     if (pf) {
       const biz = DB.business(CURRENT.business);
-      document.getElementById('priceMatrix').innerHTML = priceMatrixHtml(biz, readPricing(pf));
+      const cats = Object.fromEntries([...pf.elements].filter((el) => el.name?.startsWith('cat:')).map((el) => [el.name.slice(4), el.value]));
+      const pr = readPricing(pf);
+      document.getElementById('priceMatrix').innerHTML = priceMatrixHtml(biz, pr, cats);
+      if (t.name?.startsWith('fx:')) t.closest('.fg-row')?.classList.toggle('is-fixed', t.value.trim() !== '');
+      else { const rule = DB.seasonTable({ ...biz.pricing, ...pr, fixed: {} }); pf.querySelectorAll('[name^="fx:"]').forEach((el) => { const [, c, k] = el.name.split(':'); el.placeholder = rule[c][k]; }); }
       return;
     }
     if (t.id === 'offerSearch') {
@@ -1168,7 +1198,11 @@
 
     if (f.id === 'priceForm') {
       const p = readPricing(f);
-      if (!(p.base > 0) || !(p.roundTo > 0) || Object.values(p).some((v) => !Number.isFinite(v) || v < 0)) { toast('Lütfen geçerli değerler girin'); return; }
+      const { fixed, ...kural } = p;
+      if (!(p.base > 0) || !(p.roundTo > 0) || Object.values(kural).some((v) => !Number.isFinite(v) || v < 0)) { toast('Lütfen geçerli değerler girin'); return; }
+      const asim = PRICE_FIELDS.find(([k, , t, max]) => t === 'pct' && max && p[k] * 100 > max);
+      if (asim) { toast(`"${asim[1]}" alanına 0–${asim[3]} arası bir yüzde yazın (TL değil).`); f.elements[asim[0]].focus(); return; }
+      if (Object.values(fixed).some((row) => Object.values(row).some((v) => !(v > 0) || v >= 10000000))) { toast('Sabit fiyat hücrelerine geçerli bir tutar yazın'); return; }
       if (!live.sifre) { toast('Kaydetmek için Dashboard\'da panel şifrenizi girin'); return; }
       const onceki = DB.fiyatPaketi(CURRENT.business);
       DB.setPricing(CURRENT.business, p);

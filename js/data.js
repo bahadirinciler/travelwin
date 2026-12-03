@@ -145,6 +145,9 @@
       const jul = p.base * Math.pow(1 + p.step, c - 1);
       const jun = jul * (1 - p.jun), may = jun * (1 - p.may), apr = may * (1 - p.apr), aug = jul * (1 + p.aug);
       out[c] = { apr: up(apr), may: up(may), jun: up(jun), jul: up(jul), aug: up(aug), sep1: up(jul), sep2: up(may) };
+      // Otelin hücreye elle yazdığı sabit fiyat kuralın önüne geçer (p.fixed = { kategori: { sezon: fiyat } }).
+      Object.entries((p.fixed && p.fixed[c]) || {}).forEach(([k, v]) => { if (k in out[c] && v > 0) out[c][k] = Math.round(v); });
+      Object.keys(out[c]).forEach((k) => { out[c][k] = Math.max(0, out[c][k]); });
     }
     return out;
   }
@@ -324,7 +327,8 @@
       const before = JSON.stringify([DB.fiyatPaketi(businessId), b.fiyatGuncel || null]);
       const p = f.pricing;
       const okNum = (v) => Number.isFinite(v) && v >= 0;
-      if (p && typeof p === 'object' && p.base > 0 && p.roundTo > 0 && Object.values(p).every(okNum)) b.pricing = { ...b.pricing, ...p };
+      const okFixed = (fx) => fx == null || (typeof fx === 'object' && Object.values(fx).every((row) => row && typeof row === 'object' && Object.values(row).every((v) => Number.isFinite(v) && v > 0 && v < 10000000)));
+      if (p && typeof p === 'object' && p.base > 0 && p.roundTo > 0 && Object.entries(p).every(([k, v]) => (k === 'fixed' ? okFixed(v) : okNum(v)))) b.pricing = { ...b.pricing, ...p, fixed: p.fixed || {} };
       if (f.cats && typeof f.cats === 'object') (b.rooms || []).forEach((r) => { const c = +f.cats[r.id]; if (c >= 1 && c <= 4) r.cat = Math.round(c); });
       if (Array.isArray(f.closed)) b.closed = f.closed.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
       if (guncellendi) b.fiyatGuncel = guncellendi;
