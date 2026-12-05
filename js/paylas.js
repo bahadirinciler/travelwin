@@ -129,6 +129,7 @@
             <button type="button" class="mbtn mbtn-cta" data-py="download">${ic('download')} Hikâye Görselini İndir</button>
             <button type="button" class="mbtn mbtn-line" data-py="share">${ic('send')} WhatsApp / Instagram'da Paylaş</button>
           </div>
+          <div id="pyLevel">${TLStory.isCreator() ? TLStory.levelHtml(ic, P.CREATOR) : ''}</div>
           <div class="sc-step2">${ic('sparkles')}<p><b>Konaklaman sırasında:</b> kendi çektiğin bir fotoğraf ya da kısa videoyu da bu linkle paylaşırsan çok seviniriz. Linkinden gelen her arkadaşından %${P.CREATOR} nakit kazanırsın.</p></div>
           <button type="button" class="sc-skip" data-py="reset">Başka bir isimle kart hazırla</button>
         </section>
@@ -155,6 +156,13 @@
         cur.blobs[t.id] ||= TLStory.toBlob(cv);
       } catch (e) { console.error('Hikâye kartı:', e); }
     }
+  }
+
+  // İlk paylaşım → "sınıf atladın" kutusu
+  function levelUpShow() {
+    if (!TLStory.levelUp()) return;
+    const box = document.getElementById('pyLevel');
+    if (box) { box.innerHTML = TLStory.levelHtml(ic, P.CREATOR); hydrate(); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
 
   async function loadStat() {
@@ -189,6 +197,7 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         toast('Görselin indirildi. Hikâyene eklerken linkini de koymayı unutma!');
+        levelUpShow();
         break;
       }
       case 'share': {
@@ -198,9 +207,12 @@
           if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: sh.text });
           else if (navigator.share) await navigator.share({ text: sh.text });
           else throw new Error('paylaşım menüsü yok');
+          levelUpShow();
         } catch (err) {
           if (err?.name === 'AbortError') return;
-          toast((await copyText(sh.text)) ? 'Paylaşım metni kopyalandı; WhatsApp veya Instagram\'a yapıştırabilirsin.' : 'Paylaşım şu an açılamadı.');
+          const ok = await copyText(sh.text);
+          toast(ok ? 'Paylaşım metni kopyalandı; WhatsApp veya Instagram\'a yapıştırabilirsin.' : 'Paylaşım şu an açılamadı.');
+          if (ok) levelUpShow();
         }
         break;
       }

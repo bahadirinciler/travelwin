@@ -202,7 +202,56 @@
     tpl.draw(ctx, { ...d, linkText: String(d.link).replace(/^https?:\/\//, '') }, img);
     return cv;
   }
+  /* ---------- Lokasyon (ilham) kartı ----------
+     İçerik üretici otelde kalmamış olabilir: kart deneyim iddiası taşımaz, lokasyona bağlıdır
+     ("Hayallerin yeri Datça"). Otel adları yalnızca küçük alt satırda, otellerin kendi fotoğrafıyla. */
+  function drawIlham(ctx, d, img) {
+    photoOr(ctx, img, 0, 0, W, H);
+    shade(ctx, 0, 360, 0.5, 0);
+    shade(ctx, H * 0.36, H, 0, 0.92);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    setFont(ctx, '600', 50, SERIF); track(ctx, 0); ctx.fillStyle = '#fff'; ctx.fillText('Turizmlink', 80, 140);
+    adTag(ctx, 1000, 136, 'rgba(255,255,255,.66)');
+
+    // Alttan yukarı: link kutusu → otel satırı → bölge → "Hayallerin yeri"
+    const cardH = 196, cardY = H - 110 - cardH;
+    rrect(ctx, 80, cardY, 920, cardH, 30); ctx.fillStyle = C.linen; ctx.fill();
+    setFont(ctx, '800', 24, SANS); track(ctx, 5); ctx.fillStyle = C.terra; ctx.fillText(`DAVET LİNKİMLE %${d.pct} İNDİRİM`, 124, cardY + 62);
+    track(ctx, 0); const l = fit(ctx, d.linkText, '700', SANS, 40, 22, 830, 1);
+    ctx.fillStyle = C.ink; ctx.fillText(l.lines[0], 124, cardY + 140);
+
+    let y = cardY - 60;
+    if (d.hotels) {
+      const h = fit(ctx, d.hotels, '600', SANS, 34, 24, 920, 1);
+      ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.fillText(h.lines[0], 82, y); y -= 84;
+    }
+    const t = fit(ctx, d.region, '700', SERIF, 190, 96, 920, 1);
+    ctx.fillStyle = '#fff'; ctx.fillText(t.lines[0], 74, y);
+    setFont(ctx, 'italic 500', 96, SERIF); ctx.fillStyle = C.peach; ctx.fillText('Hayallerin yeri', 80, y - t.size * 0.92);
+  }
+  // d: { region, hotels, link, pct, photo } → <canvas 1080×1920>
+  async function renderIlham(d) {
+    await loadFonts();
+    const img = await loadImg(d.photo).catch(() => null);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    drawIlham(cv.getContext('2d'), { ...d, linkText: String(d.link).replace(/^https?:\/\//, '') }, img);
+    return cv;
+  }
+
+  /* ---------- Seviye: ilk paylaşımdan sonra misafir içerik üreticiye geçer ("sınıf atladın") ---------- */
+  const LEVEL_KEY = 'turizmlink:seviye';
+  function isCreator() { try { return !!JSON.parse(localStorage.getItem(LEVEL_KEY) || 'null')?.at; } catch (e) { return false; } }
+  // İlk kez seviye atlıyorsa true döner.
+  function levelUp() {
+    if (isCreator()) return false;
+    try { localStorage.setItem(LEVEL_KEY, JSON.stringify({ seviye: 'icerik', at: Date.now() })); } catch (e) { return false; }
+    return true;
+  }
+  const levelHtml = (ic, pct = 5) => `<div class="lvl-up">${ic('sparkles')}<div><b>Sınıf atladın: artık içerik üreticisisin!</b>
+      <p>Lokasyon kartlarını al, istersen üstüne kendi sesinle konuş, paylaş; linkinden gelen her rezervasyondan %${pct} nakit kazan.</p>
+      <a class="mbtn mbtn-ink" href="kart.html">Lokasyon kartlarım ${ic('arrow')}</a></div></div>`;
+
   const toBlob = (cv) => new Promise((res) => { try { cv.toBlob((b) => res(b), 'image/png'); } catch (e) { res(null); } });
 
-  window.TLStory = { AD_TAG, codeFor, slug, TEMPLATES: TEMPLATES.map(({ id, label }) => ({ id, label })), render, toBlob };
+  window.TLStory = { AD_TAG, codeFor, slug, TEMPLATES: TEMPLATES.map(({ id, label }) => ({ id, label })), render, renderIlham, toBlob, isCreator, levelUp, levelHtml };
 })();

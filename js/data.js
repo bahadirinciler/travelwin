@@ -376,6 +376,8 @@
     },
 
     /** Ticari ileti izni metni (ayrı, isteğe bağlı, işaretsiz gelir; KVKK onayından bağımsız). */
+    // Yayında olan gerçek oteller (ana sayfa koleksiyonu ve lokasyon kartları bunu kullanır)
+    LIVE_IDS: ['b5'],
     ILETI_IZNI: 'Turizmlink\'ten yeni lokasyon, kampanya ve tatil hatırlatmalarını (e-posta, SMS, WhatsApp) almak istiyorum. İstediğim an tek mesajla vazgeçebilirim.',
 
     /** Aktif elçi kodu: URL'deki ?ref= (görülünce 30 gün hatırlanır) yoksa hafızadaki kod.

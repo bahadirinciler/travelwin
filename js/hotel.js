@@ -474,6 +474,7 @@
           <input class="input" readonly value="${esc(sh.link)}" aria-label="Kişisel davet linkin" />
           <button type="button" class="mbtn mbtn-ink" data-sc="copy">${ic('copy')} Linki Kopyala</button>
         </div>
+        ${TLStory.isCreator() ? TLStory.levelHtml(ic, PRICING.CREATOR) : ''}
         ${step2Html()}
       </section>`;
     return `
@@ -537,6 +538,7 @@
     st.share = true;
     try { sessionStorage.setItem(SHARED_KEY(), '1'); } catch (e) { /* yoksay */ }
     refreshPrices();
+    TLStory.levelUp();
     toast(msg || `🎉 %${PRICING.GUEST} indirimin açıldı!`);
     if (pending && !$modal.hidden) setTimeout(toConfirm, 900);
   }

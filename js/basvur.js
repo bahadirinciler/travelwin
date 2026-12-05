@@ -205,6 +205,7 @@
       return;
     }
     const link = `https://turizmlink.com/?ref=${code}`;
+    try { localStorage.setItem('turizmlink:kart', JSON.stringify({ name, code, at: Date.now() })); } catch (_) { /* yoksay */ }
     const msg = `Turizmlink'teki butik otellerde benim davet linkimle %${P.GUEST} indirimli kalabilirsin: ${link}`;
     card.innerHTML = `
       <div class="jn-done">
@@ -216,6 +217,7 @@
           <a class="mbtn mbtn-cta" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('send')} WhatsApp'ta Paylaş</a>
           <button type="button" class="mbtn mbtn-line" data-act="stats">${ic('chart')} Kazancımı Gör</button>
         </div>
+        <a class="jn-kart" href="kart.html">${ic('sparkles')} Lokasyon kartlarını al: "Hayallerin yeri Datça" ${ic('arrow')}</a>
         <div class="jn-stats" id="jnStats" hidden></div>
         <p class="jn-small">Kodun: <b>${esc(code)}</b> · Bu sayfaya döndüğünde aynı ad ve e-postayla aynı linki alırsın.</p>
       </div>`;

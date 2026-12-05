@@ -1641,3 +1641,14 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .fg-row.is-fixed .input { border-color: var(--terra); font-weight: 700; }
 
 .fy-gate { margin-bottom: 16px; }
+
+/* Sınıf atladın + lokasyon kartları */
+.lvl-up { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; background: var(--success-soft); border: 1px solid #bfe9d6; margin: 4px 0 14px; }
+.lvl-up > svg { flex: none; width: 22px; height: 22px; color: var(--success); margin-top: 2px; }
+.lvl-up b { display: block; font-size: 15px; color: var(--ink); }
+.lvl-up p { margin: 4px 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.lvl-up .mbtn { display: inline-flex; width: auto; }
+.k-regions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.k-code { margin-top: 14px; }
+.jn-kart { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 700; color: var(--terra); }
+.jn-kart svg { width: 18px; height: 18px; }

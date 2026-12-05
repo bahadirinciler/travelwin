@@ -16,13 +16,15 @@
   /* ---------- Koleksiyon ----------
      Yalnızca gerçek, rezervasyona açık oteller (fiyat DB'den). Uydurma otel / stok görsel gösterilmez;
      onların yerine otelcilere "Otelinizi ekleyin" kartı çıkar. */
-  const casa = DB.business('b5');
+  const casa = DB.business(DB.LIVE_IDS[0]);
   const casaFrom = casa ? Math.min(...casa.rooms.map((r) => DB.fromPrice(casa, r))) : 0;
   const HOTELS = [
     casa && { id: casa.id, live: true, name: casa.name, region: casa.region, tags: ['Taş Mimari', 'Selvili Bahçeler'], img: casa.cover, from: casaFrom },
   ].filter(Boolean);
   const REGIONS = ['Tümü', ...new Set(HOTELS.map((h) => h.region))];
-  let region = 'Tümü';
+  const urlBolge = new URLSearchParams(location.search).get('bolge');
+  const norm = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c]));
+  let region = REGIONS.find((r) => r !== 'Tümü' && norm(r) === norm(urlBolge)) || 'Tümü';
 
   function card(h) {
     const inner = `
