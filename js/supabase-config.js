@@ -56,5 +56,8 @@
   const fiyatGetir = (otelId) => wrap(() => client.from('otel_fiyatlari').select('fiyat, guncellendi').eq('otel_id', otelId).maybeSingle());
   const fiyatKaydet = (sifre, otelId, fiyat) => wrap(() => client.rpc('fiyat_kaydet', { sifre, o_id: otelId, yeni: fiyat }));
 
-  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum, tiklamaEkle, paylasimOzeti, fiyatGetir, fiyatKaydet };
+  /** Kayıtlı içerik üretici sayısı (supabase/uretici.sql): eşiğin altındaysa null döner. */
+  const ureticiSayisi = () => wrap(() => client.rpc('uretici_sayisi'));
+
+  window.TLSupa = { ready: !!client, rezervasyonEkle, otelRezervasyonlari, rezervasyonDurum, elciOzeti, basvuruEkle, basvuruListesi, basvuruDurum, tiklamaEkle, paylasimOzeti, fiyatGetir, fiyatKaydet, ureticiSayisi };
 })();
