@@ -1639,3 +1639,5 @@ h1, h2, h3, .mlogo, .f-chip b, .f-op, .steps-strip b, .ss-n, .mbiz-nums strong, 
 .fg-row .input { padding-block: 6px; text-align: right; }
 .fg-row .input::placeholder { color: var(--ink-3); opacity: .55; }
 .fg-row.is-fixed .input { border-color: var(--terra); font-weight: 700; }
+
+.fy-gate { margin-bottom: 16px; }

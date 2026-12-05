@@ -448,10 +448,10 @@
   if (PORTAL === 'business') DB.fiyatEsitle(CURRENT.business).then(() => { if (location.hash === '#/b/calendar') rerender(); });
   if (PORTAL === 'business') setInterval(() => { if (live.sifre && onLiveView() && !document.hidden) loadLive(); }, 30000);
 
-  function liveGate() {
-    return `<form class="card card-pad live-gate" id="liveForm" novalidate>
-        <div class="lg-head">${ic('lock')}<div><b>Canlı rezervasyonlar</b><small>Gerçek misafir kayıtlarını görmek için otel paneli şifrenizi girin.</small></div></div>
-        <div class="lg-row"><input class="input" id="live-pass" type="password" placeholder="Panel şifresi" autocomplete="current-password" /><button class="btn btn-primary" type="submit">${live.loading ? 'Yükleniyor…' : 'Göster'}</button></div>
+  function liveGate(title = 'Canlı rezervasyonlar', desc = 'Gerçek misafir kayıtlarını görmek için otel paneli şifrenizi girin.', btn = 'Göster', plain = false) {
+    return `<form class="${plain ? '' : 'card card-pad '}live-gate" id="liveForm" novalidate>
+        <div class="lg-head">${ic('lock')}<div><b>${title}</b><small>${desc}</small></div></div>
+        <div class="lg-row"><input class="input" id="live-pass" type="password" placeholder="Panel şifresi" autocomplete="current-password" /><button class="btn btn-primary" type="submit">${live.loading ? 'Yükleniyor…' : btn}</button></div>
         ${live.err ? `<p class="lg-err">${esc(live.err)}</p>` : ''}
       </form>`;
   }
@@ -561,7 +561,7 @@
     return `
       <div class="page-head"><div><h1>Başvurular</h1><p>Elçi, influencer, içerik üretici ve otel başvuruları ile otellerin kendi misafirlerinin kayıtları. Görüştükçe durumu güncelleyin.</p></div>
         ${live.sifre ? `<button class="btn btn-ghost btn-sm" data-action="bv-refresh">${ic('clock')} Yenile</button>` : ''}</div>
-      ${!live.sifre ? `<section class="card card-pad"><p class="muted">Başvuruları görmek için <a href="#/b/dashboard">Dashboard</a>'da panel şifrenizi girin.</p></section>`
+      ${!live.sifre ? `${liveGate('Başvurular', 'Başvuruları görmek için panel şifrenizi girin.')}`
         : bv.err ? `<section class="card card-pad"><p class="lg-err">${esc(bv.err)}</p></section>`
         : !bv.list ? '<section class="card card-pad"><p class="muted">Yükleniyor…</p></section>'
         : `
@@ -610,7 +610,7 @@
         </section>
         <section class="card card-pad">
           <h2 class="section-title">Kartını alan misafirler</h2>
-          ${!live.sifre ? `<p class="muted">Listeyi görmek için Dashboard'da panel şifrenizi girin.</p>`
+          ${!live.sifre ? liveGate('Kartını alan misafirler', 'Listeyi görmek için panel şifrenizi girin.', 'Göster', true)
             : pk.listErr ? `<p class="lg-err">${esc(pk.listErr)}</p>`
             : !pk.list ? '<p class="muted">Yükleniyor…</p>'
             : !pk.list.length ? '<p class="muted">Henüz kart alan misafir yok.</p>'
@@ -772,7 +772,7 @@
     rerender();
   }
   function fiyatDurumHtml(biz) {
-    if (!live.sifre) return `<div class="fy-bar">${ic('lock')}<span>Fiyat ve takvim değişikliklerini kaydetmek için <a href="#/b/dashboard">Dashboard</a>'da panel şifrenizi girin.</span></div>`;
+    if (!live.sifre) return `<div class="fy-gate">${liveGate('Fiyatları kaydetmek için', 'Fiyat ve takvim değişikliklerini kaydetmek için panel şifrenizi girin.', 'Aç')}</div>`;
     const g = biz.fiyatGuncel, n = fiyatGunOnce(g);
     if (!g) return `<div class="fy-bar warn">${ic('info')}<span><b>Fiyatlarınız henüz Turizmlink'e kaydedilmedi.</b> Misafir sayfası şu an varsayılan listeyi gösteriyor.</span><button class="btn btn-primary btn-sm" data-action="fiyat-onay">${ic('check')} Bu fiyatları kaydet</button></div>`;
     const ne = new Date(g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -1086,7 +1086,7 @@
         break;
       }
       case 'cal-toggle': {
-        if (!live.sifre) { toast('Kaydetmek için Dashboard\'da panel şifrenizi girin'); break; }
+        if (!live.sifre) { toast('Kaydetmek için önce sayfanın üstünde panel şifrenizi girin'); break; }
         const onceki = DB.fiyatPaketi(CURRENT.business);
         const closed = DB.toggleClosed(CURRENT.business, el.dataset.day);
         rerender();
@@ -1094,7 +1094,7 @@
         break;
       }
       case 'fiyat-onay': {
-        if (!live.sifre) { toast('Önce Dashboard\'da panel şifrenizi girin'); break; }
+        if (!live.sifre) { toast('Önce sayfanın üstünde panel şifrenizi girin'); break; }
         el.disabled = true;
         fiyatKaydetDB(null, 'Teşekkürler, fiyatlar güncel olarak işaretlendi');
         break;
@@ -1170,7 +1170,7 @@
       const v = f.querySelector('#live-pass').value.trim();
       if (!v) { f.querySelector('#live-pass').focus(); return; }
       f.querySelector('button').textContent = 'Yükleniyor…';
-      loadLive(v);
+      loadLive(v).then(() => { if (!onLiveView()) rerender(); });
       return;
     }
     if (f.id === 'pkForm') {
@@ -1203,7 +1203,7 @@
       const asim = PRICE_FIELDS.find(([k, , t, max]) => t === 'pct' && max && p[k] * 100 > max);
       if (asim) { toast(`"${asim[1]}" alanına 0–${asim[3]} arası bir yüzde yazın (TL değil).`); f.elements[asim[0]].focus(); return; }
       if (Object.values(fixed).some((row) => Object.values(row).some((v) => !(v > 0) || v >= 10000000))) { toast('Sabit fiyat hücrelerine geçerli bir tutar yazın'); return; }
-      if (!live.sifre) { toast('Kaydetmek için Dashboard\'da panel şifrenizi girin'); return; }
+      if (!live.sifre) { toast('Kaydetmek için önce sayfanın üstünde panel şifrenizi girin'); return; }
       const onceki = DB.fiyatPaketi(CURRENT.business);
       DB.setPricing(CURRENT.business, p);
       [...f.elements].filter((el) => el.name?.startsWith('cat:')).forEach((el) => DB.setRoomCat(CURRENT.business, el.name.slice(4), el.value));
