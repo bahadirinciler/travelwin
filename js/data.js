@@ -193,6 +193,8 @@
     reset() { state = seed(); save(state); },
 
     business(id) { return state.businesses.find((b) => b.id === id); },
+    /** İlk sürümden kalan örnek (demo) kayıtlar: gerçek kişi değildir, panelde "Örnek" etiketiyle gösterilir. */
+    isDemo(x) { return !!x && ['c1', 'c2', 'c3', 'a6', 'a7', 'a8', 'q1'].includes(x.id); },
     creator(id) { return state.creators.find((c) => c.id === id); },
     offer(id) { return state.offers.find((o) => o.id === id); },
     offers(filter = {}) {

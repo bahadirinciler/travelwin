@@ -656,7 +656,7 @@
       <div class="card row">
         <div class="row-icon avatar">${esc(initials)}</div>
         <div>
-          <div class="row-title">${esc(c.name)} <span class="muted" style="font-weight:500">${esc(c.handle)}</span></div>
+          <div class="row-title">${esc(c.name)} <span class="muted" style="font-weight:500">${esc(c.handle)}</span>${DB.isDemo(a) || DB.isDemo(c) ? DEMO_TAG : ''}</div>
           <div class="row-sub">${esc(c.platform)} · ${compact(c.followers)} takipçi · <b>${esc(o?.title)}</b> · ${ago(a.createdAt)}</div>
           ${a.message ? `<div style="margin-top:6px;font-size:14px;color:var(--ink-2)">“${esc(a.message)}”</div>` : ''}
         </div>
@@ -867,7 +867,7 @@
       </div>
       ${rows.length ? `<div class="card table-wrap"><table class="payout-table">
         <thead><tr><th>Elçi</th><th>Ref Kodu</th><th class="num">Rez.</th><th class="num">Liste cirosu</th><th class="num">İndirim (%${PRICING.GUEST})</th><th class="num">Elçi (%${PRICING.CREATOR})</th><th class="num">Turizmlink (%${PRICING.PLATFORM})</th><th class="num">Otele net (%${PRICING.NET})</th></tr></thead>
-        <tbody>${rows.map((x) => `<tr><td><b>${esc(x.c.name)}</b><small class="cell-sub">${esc(x.c.handle)}</small></td><td><code class="ref-code">${esc(x.a.code)}</code></td><td class="num">${x.a.sales}</td><td class="num">${money(x.list)}</td><td class="num neg">− ${money(x.guest)}</td><td class="num neg">− ${money(x.creator)}</td><td class="num neg">− ${money(x.platform)}</td><td class="num"><b>${money(x.net)}</b></td></tr>`).join('')}</tbody>
+        <tbody>${rows.map((x) => `<tr><td><b>${esc(x.c.name)}</b>${DB.isDemo(x.a) || DB.isDemo(x.c) ? DEMO_TAG : ''}<small class="cell-sub">${esc(x.c.handle)}</small></td><td><code class="ref-code">${esc(x.a.code)}</code></td><td class="num">${x.a.sales}</td><td class="num">${money(x.list)}</td><td class="num neg">− ${money(x.guest)}</td><td class="num neg">− ${money(x.creator)}</td><td class="num neg">− ${money(x.platform)}</td><td class="num"><b>${money(x.net)}</b></td></tr>`).join('')}</tbody>
         <tfoot><tr><td colspan="2">Toplam</td><td class="num">${t.sales}</td><td class="num">${money(t.list)}</td><td class="num neg">− ${money(t.guest)}</td><td class="num neg">− ${money(t.creator)}</td><td class="num neg">− ${money(t.platform)}</td><td class="num"><b>${money(t.net)}</b></td></tr></tfoot>
       </table></div>` : empty('chart', 'Henüz hakediş yok', 'Onaylanan ilk rezervasyondan sonra rapor burada oluşur.')}`;
   }
@@ -957,6 +957,24 @@
     '/b/new': viewBusinessNew,
   };
 
+  /* Örnek (demo) veri etiketi: ilk sürümden kalan kişiler ve rakamlar gerçek değildir. */
+  const DEMO_TAG = ' <span class="chip chip-demo">Örnek</span>';
+  const DEMO_NOTES = {
+    '/b/apps': 'Bu ekrandaki başvurular örnektir; gerçek kişi değildir. Gerçek başvurular: Turizmlink yönetimi → <a href="#/b/basvurular">Başvurular</a>.',
+    '/b/payouts': 'Bu rapordaki elçiler ve rakamlar örnektir. Gerçek rezervasyonlar: <a href="#/b/requests">Gelen Rezervasyon Talepleri</a>.',
+    '/b/offers': 'Başvuru sayıları örnek kayıtları da içerir.',
+  };
+  function demoNote(path) {
+    let t = DEMO_NOTES[path];
+    if (path === '/b/apps' && !DB.applications({ businessId: CURRENT.business }).some(DB.isDemo)) t = '';
+    if (path === '/b/payouts' && !payoutRows(CURRENT.business).some((x) => DB.isDemo(x.a))) t = '';
+    if (path === '/b/offers' && !DB.applications({ businessId: CURRENT.business }).some(DB.isDemo)) t = '';
+    if (PORTAL === 'creator' && DB.isDemo(DB.creator(CURRENT.creator))) {
+      t = `Örnek elçi paneli: ${esc(DB.creator(CURRENT.creator).name)} örnek bir elçidir; tıklama, satış ve kazanç rakamları gerçek değildir. "Kodunla kazancını sorgula" kutusu gerçek veriyi gösterir.`;
+    }
+    return t ? `<div class="demo-note">${ic('info')}<span>${t}</span></div>` : '';
+  }
+
   let lastPath = null;
   function render() {
     const path = location.hash.slice(1) || '/';
@@ -971,7 +989,7 @@
 
     const changed = path !== lastPath;
     lastPath = path;
-    $app.innerHTML = ROUTES[path]();
+    $app.innerHTML = demoNote(path) + ROUTES[path]();
     renderNav(path);
     if (changed) { window.scrollTo(0, 0); $app.focus({ preventScroll: true }); }
 
