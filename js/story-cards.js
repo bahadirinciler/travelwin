@@ -2,8 +2,8 @@
    Rezervasyon kaydına dokunmaz; yalnızca onay ekranında görsel üretir. */
 (function () {
   const W = 1080, H = 1920;
-  const C = { ink: '#1E2D2F', terra: '#D96B43', linen: '#FAF8F5', peach: '#F7B48F' };
-  const SERIF = '"Playfair Display", Georgia, serif';
+  const C = { ink: '#34251A', terra: '#D96B43', linen: '#F9F1E4', peach: '#F7B48F' };
+  const SERIF = '"Fraunces", Georgia, serif';
   const SANS = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
 
   /* ---------- Kişisel elçi kodu: ad soyad → "ahmetyilmaz-k4p" ----------
